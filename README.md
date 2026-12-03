@@ -20,9 +20,9 @@ This repository is the brand's content studio: campaigns, brand standards and th
 
 ### 2026 in review: Formanova's year in numbers
 
-<a href="Content/Ads/2026-12-year-in-review/creative-01-2026-in-review/final/formanova-2026-in-review-24s.mp4"><img src="Content/Ads/2026-12-year-in-review/creative-01-2026-in-review/cover.jpg" width="200" alt="Summary card of the 2026 in review Reel: 69+ one-of-a-kind pieces, 11 countries, 19+ found new homes, porcelain at number one"></a>
+<a href="Content/Ads/2026-12-year-in-review/creative-01-2026-in-review/final/formanova-2026-in-review-24s.mp4"><img src="Content/Ads/2026-12-year-in-review/creative-01-2026-in-review/cover.jpg" width="200" alt="Summary card of the 2026 in review Reel: 283 pieces, 14 countries, 231 found new homes, porcelain at number one"></a>
 
-A 24-second Reel in the style of end-of-year app recaps, in Formanova's own colours: 69+ one-of-a-kind pieces, from 11 countries, porcelain at no. 1, 19+ pieces found new homes, and the 24K gold-plated jardinière as the piece of the year. See the [overview](Content/Ads/2026-12-year-in-review/README.md) and the [caption and evidence](Content/Ads/2026-12-year-in-review/caption.md).
+A 24-second English Reel in the style of end-of-year app recaps, in Formanova's own colours: 283 pieces listed in the first year, from 14 countries, porcelain at no. 1, 231 pieces that found new homes (more than 4 in every 5), and the 24K gold-plated jardinière as the crown jewel. See the [overview](Content/Ads/2026-12-year-in-review/README.md) and the [caption and evidence](Content/Ads/2026-12-year-in-review/caption.md).
 
 ### 40% off everything: Fri 27 Nov, 8 PM → Sun 29 Nov, 11:59 PM
 

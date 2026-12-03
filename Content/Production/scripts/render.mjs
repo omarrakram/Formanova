@@ -34,7 +34,7 @@ const YEAR_IN_REVIEW = path.join(ADS, "2026-12-year-in-review");
 const CREATIVES = [
   {
     id: "YearInReview2026",
-    title: "Formanova - 2026 in review (24s, Arabic)",
+    title: "Formanova - 2026 in review (24s, English)",
     seconds: 24,
     score: path.join(ROOT, "assets", "audio", "yir-2026-score.wav"),
     output: path.join(

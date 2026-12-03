@@ -9,7 +9,7 @@ Every element of the 2026 in review Reel, with its origin and the basis for usin
 | Typefaces | Google Fonts repository (unmodified) | SIL Open Font License 1.1 |
 | Music and sound design | Created for this film by `Content/Production/scripts/synth-score.mjs` | Original work; no third-party material |
 | Design, shapes and motion | Drawn in code (scalloped plates, rosettes, arches, sparkles) | Original work |
-| Statistics | Counted from the public store catalogue and this year's campaign checks | See [caption.md](caption.md#claims-and-evidence) |
+| Statistics | Counted from the owner's Shopify product export (not committed) | See [caption.md](caption.md#claims-and-evidence) |
 | Voiceover, stock footage, generated imagery | None | — |
 
 ## The format
@@ -31,7 +31,7 @@ Every sound is synthesised; **no samples, loops, sample libraries, AI music serv
 
 ## Typefaces
 
-El Messiri (Arabic), Playfair Display (numbers) and EB Garamond (labels, address), all under the SIL Open Font License 1.1; licence texts are in `Content/Production/assets/fonts/`.
+Playfair Display (numbers and headlines, roman and italic) and EB Garamond (labels and lines, roman and italic), both under the SIL Open Font License 1.1; licence texts are in `Content/Production/assets/fonts/`.
 
 ## This repository
 

@@ -1,41 +1,48 @@
 {
   "id": "YearInReview2026",
   "stats": {
-    "pieces": 69,
-    "sold": 19,
-    "countries": 11,
+    "pieces": 283,
+    "sold": 231,
+    "soldShare": "more than 4 in every 5",
+    "countries": 14,
     "topCountry": {
-      "ar": "إيطاليا",
-      "en": "Italy",
-      "pieces": 7
+      "name": "Italy",
+      "pieces": 31
     },
     "countryList": [
-      "إيطاليا",
-      "التشيك",
-      "فرنسا",
-      "ألمانيا",
-      "اليابان",
-      "إنجلترا",
-      "الصين",
-      "هولندا",
-      "البرتغال",
-      "بولندا",
-      "مصر"
+      "Italy",
+      "France",
+      "Czech Republic",
+      "England",
+      "Japan",
+      "Germany",
+      "China",
+      "Netherlands",
+      "Portugal",
+      "Greece",
+      "Belgium",
+      "Poland",
+      "India",
+      "Egypt"
     ],
     "topCategories": [
       {
-        "ar": "البورسلين",
-        "en": "Porcelain"
+        "name": "Porcelain",
+        "pieces": 95
       },
       {
-        "ar": "الفازات",
-        "en": "Vases"
+        "name": "Vases",
+        "pieces": 66
       },
       {
-        "ar": "التماثيل والفيجورينز",
-        "en": "Statues & figurines"
+        "name": "Statues",
+        "pieces": 33
       }
-    ]
+    ],
+    "topStyle": {
+      "name": "Bleu Blanc",
+      "pieces": 58
+    }
   },
   "marquee": [
     { "id": "sevres-candlestick", "image": 3 },

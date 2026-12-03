@@ -20,8 +20,9 @@ import data from "./year-in-review.json";
  * "Formanova 2026 in review": a 24-second year-in-review Reel in the bold,
  * card-by-card style of streaming-app year recaps, drawn in Formanova's own
  * palette and antique motifs (scalloped plates, rosettes, arches). Every
- * number comes from year-in-review.json, which records how it was counted.
- * Cards change on the beat of the original 120 BPM score.
+ * number comes from year-in-review.json; how each was counted is recorded in
+ * src/data/campaigns/2026-12-year-in-review.json. Cards change on the beat
+ * of the original 120 BPM score.
  */
 
 export const YEAR_IN_REVIEW_FRAMES = 720;
@@ -47,7 +48,7 @@ const S = {
   web: 75,
   pieces: 150,
   countries: 240,
-  porcelain: 345,
+  categories: 345,
   sold: 435,
   jewel: 525,
   summary: 600,
@@ -57,6 +58,7 @@ const S = {
 const FPS = 30;
 const BEAT = 15;
 const W = 1080;
+const stats = data.stats;
 
 const photo = (p: Piece) => staticFile(getImage(p.id, p.image).file);
 
@@ -118,11 +120,12 @@ const Shape: React.FC<{
         : radialPath(
             (a) => R * (0.3 + 0.7 * Math.pow(Math.abs(Math.cos(a * 2)), 4)),
           );
+  const box = size + strokeWidth * 2;
   return (
     <svg
-      width={size + strokeWidth * 2}
-      height={size + strokeWidth * 2}
-      viewBox={`${-R - strokeWidth} ${-R - strokeWidth} ${size + strokeWidth * 2} ${size + strokeWidth * 2}`}
+      width={box}
+      height={box}
+      viewBox={`${-R - strokeWidth} ${-R - strokeWidth} ${box} ${box}`}
       style={{
         position: "absolute",
         left: x - R - strokeWidth,
@@ -175,6 +178,7 @@ const Arch: React.FC<{
 /* Type                                                                 */
 /* ------------------------------------------------------------------ */
 
+/** Small spaced capitals above each card's headline. */
 const Label: React.FC<{
   y: number;
   color: string;
@@ -203,32 +207,41 @@ const Label: React.FC<{
   </div>
 );
 
-const Ar: React.FC<{
+/** Centred headline line in Playfair Display (italic by default). */
+const Line: React.FC<{
   y: number;
   size: number;
   color: string;
   children: React.ReactNode;
   show?: number;
+  italic?: boolean;
   weight?: number;
-  style?: React.CSSProperties;
-}> = ({ y, size, color, children, show = 1, weight = 700, style }) => (
+  font?: "display" | "body";
+}> = ({
+  y,
+  size,
+  color,
+  children,
+  show = 1,
+  italic = true,
+  weight = 600,
+  font = "display",
+}) => (
   <div
-    lang="ar"
-    dir="rtl"
     style={{
       position: "absolute",
       top: y,
       left: 80,
       right: 80,
       textAlign: "center",
-      fontFamily: FONTS.arabic,
+      fontFamily: font === "display" ? FONTS.display : FONTS.body,
+      fontStyle: italic ? "italic" : "normal",
       fontWeight: weight,
       fontSize: size,
-      lineHeight: 1.25,
+      lineHeight: 1.15,
       color,
       opacity: show,
       transform: `translateY(${(1 - show) * 24}px)`,
-      ...style,
     }}
   >
     {children}
@@ -298,6 +311,16 @@ const Card: React.FC<{
   );
 };
 
+/** Counts up from 0 to `to` between two frames. */
+const count = (frame: number, from: number, until: number, to: number) =>
+  Math.round(
+    interpolate(frame, [from, until], [0, to], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: EASE_OUT,
+    }),
+  );
+
 /* ------------------------------------------------------------------ */
 /* Cards                                                                */
 /* ------------------------------------------------------------------ */
@@ -354,14 +377,14 @@ const Intro: React.FC = () => {
       <Label y={300} color={C.gold} show={progress(f, 2, 14, EASE_OUT)}>
         FORMANOVA · 2026 IN REVIEW
       </Label>
-      <Ar
-        y={350}
-        size={118}
+      <Line
+        y={360}
+        size={104}
         color={C.cream}
         show={progress(f, 4, 18, EASE_OUT)}
       >
-        حصاد فورمانوفا
-      </Ar>
+        The Year in Pieces
+      </Line>
       <div
         style={{
           position: "absolute",
@@ -395,14 +418,15 @@ const Intro: React.FC = () => {
           );
         })}
       </div>
-      <Ar
-        y={1040}
-        size={70}
+      <Line
+        y={1050}
+        size={60}
         color={C.gold}
         show={progress(f, 32, 46, EASE_OUT)}
+        font="body"
       >
-        سنتنا… في أرقام
-      </Ar>
+        our first year, in numbers
+      </Line>
     </Card>
   );
 };
@@ -452,7 +476,7 @@ const Website: React.FC = () => {
         color={C.gold}
         show={progress(f, S.web + 6, S.web + 16, EASE_OUT)}
       >
-        OUR FIRST YEAR ONLINE
+        WHERE IT ALL STARTED
       </Label>
       <Num
         y={380}
@@ -463,14 +487,14 @@ const Website: React.FC = () => {
       >
         2026
       </Num>
-      <Ar
-        y={640}
-        size={104}
+      <Line
+        y={650}
+        size={92}
         color={C.cream}
         show={progress(f, S.web + 12, S.web + 26, EASE_OUT)}
       >
-        أول سنة لموقعنا
-      </Ar>
+        Our first year online
+      </Line>
       <div
         style={{
           position: "absolute",
@@ -523,28 +547,22 @@ const Website: React.FC = () => {
           opacity: click > 0 ? 1 - click : 0,
         }}
       />
-      <Ar
-        y={1060}
-        size={54}
+      <Line
+        y={1065}
+        size={52}
         color={C.gold}
-        weight={600}
         show={progress(f, S.web + 46, S.web + 60, EASE_OUT)}
+        font="body"
       >
-        ومن يومها وإنتوا معانا
-      </Ar>
+        …and you&rsquo;ve been with us ever since.
+      </Line>
     </Card>
   );
 };
 
 const Pieces: React.FC = () => {
   const f = useCurrentFrame();
-  const n = Math.round(
-    interpolate(f, [S.pieces + 6, S.pieces + 44], [0, data.stats.pieces], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASE_OUT,
-    }),
-  );
+  const n = count(f, S.pieces + 6, S.pieces + 44, stats.pieces);
   const done = pop(f, S.pieces + 45, 9);
   const tiles = [...data.marquee, ...data.marquee] as Piece[];
   const T = 190;
@@ -576,46 +594,36 @@ const Pieces: React.FC = () => {
         color={C.oxblood}
         show={progress(f, S.pieces + 6, S.pieces + 16, EASE_OUT)}
       >
-        ONE-OF-A-KIND PIECES
+        IN OUR FIRST YEAR
       </Label>
-      <div
-        style={{
-          position: "absolute",
-          top: 390,
-          left: 0,
-          width: W,
-          textAlign: "center",
-          fontFamily: FONTS.display,
-          fontWeight: 900,
-          fontSize: 400,
-          lineHeight: 1,
-          color: C.cobalt,
-          textShadow: `10px 10px 0 ${C.goldSoft}`,
-          transform: `scale(${1 + 0.06 * done * (1 - progress(f, S.pieces + 45, S.pieces + 60))})`,
-        }}
+      <Num
+        y={390}
+        size={380}
+        color={C.cobalt}
+        shadow={C.goldSoft}
+        scale={
+          1 + 0.06 * done * (1 - progress(f, S.pieces + 45, S.pieces + 60))
+        }
       >
         {n}
-        <span style={{ fontSize: 220, color: C.oxblood, opacity: done }}>
-          +
-        </span>
-      </div>
-      <Ar
-        y={800}
-        size={110}
+      </Num>
+      <Line
+        y={790}
+        size={104}
         color={C.cobalt}
         show={progress(f, S.pieces + 14, S.pieces + 28, EASE_OUT)}
       >
-        قطعة فريدة
-      </Ar>
-      <Ar
-        y={935}
-        size={60}
+        pieces listed
+      </Line>
+      <Line
+        y={925}
+        size={54}
         color={C.oxblood}
-        weight={600}
         show={progress(f, S.pieces + 20, S.pieces + 34, EASE_OUT)}
+        font="body"
       >
-        عرضناها السنة دي
-      </Ar>
+        from Murano glass to Sèvres porcelain
+      </Line>
       {tiles.map((p, k) => (
         <div
           key={k}
@@ -644,11 +652,11 @@ const Pieces: React.FC = () => {
 const Countries: React.FC = () => {
   const f = useCurrentFrame();
   const big = pop(f, S.countries + 6, 8);
-  const top = pop(f, S.countries + 62, 11);
+  const top = pop(f, S.countries + 66, 11);
   return (
     <Card
       start={S.countries}
-      next={S.porcelain}
+      next={S.categories}
       bg={C.emerald}
       origin={[540, 1800]}
     >
@@ -694,44 +702,42 @@ const Countries: React.FC = () => {
         shadow={C.gold}
         scale={0.4 + 0.6 * big}
       >
-        {data.stats.countries}
+        {stats.countries}
       </Num>
-      <Ar
-        y={735}
+      <Line
+        y={725}
         size={104}
         color={C.cream}
         show={progress(f, S.countries + 12, S.countries + 26, EASE_OUT)}
       >
-        دولة
-      </Ar>
+        countries
+      </Line>
       <div
-        lang="ar"
-        dir="rtl"
         style={{
           position: "absolute",
-          top: 892,
+          top: 885,
           left: 90,
           right: 90,
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: 12,
+          gap: 10,
         }}
       >
-        {data.stats.countryList.map((c, k) => {
-          const s = pop(f, S.countries + 22 + k * 3, 12);
+        {stats.countryList.map((c, k) => {
+          const s = pop(f, S.countries + 20 + k * 3, 12);
           return (
             <div
               key={c}
               style={{
-                fontFamily: FONTS.arabic,
+                fontFamily: FONTS.body,
                 fontWeight: 600,
-                fontSize: 38,
+                fontSize: 34,
                 color: k === 0 ? C.emerald : C.cream,
                 background: k === 0 ? C.gold : "rgba(246,238,227,0.08)",
                 border: `2px solid ${C.gold}`,
-                borderRadius: 32,
-                padding: "2px 22px 6px",
+                borderRadius: 30,
+                padding: "4px 22px 6px",
                 transform: `scale(${s})`,
                 opacity: Math.min(1, s * 1.5),
               }}
@@ -742,8 +748,6 @@ const Countries: React.FC = () => {
         })}
       </div>
       <div
-        lang="ar"
-        dir="rtl"
         style={{
           position: "absolute",
           top: 1128,
@@ -777,28 +781,34 @@ const Countries: React.FC = () => {
         </div>
         <div
           style={{
-            fontFamily: FONTS.arabic,
+            fontFamily: FONTS.display,
             fontWeight: 700,
             fontSize: 50,
             color: C.emerald,
           }}
         >
-          رقم 1: {data.stats.topCountry.ar} · {data.stats.topCountry.pieces} قطع
+          #1 {stats.topCountry.name}
+          <span
+            style={{ fontFamily: FONTS.body, fontWeight: 600, fontSize: 40 }}
+          >
+            {" "}
+            · {stats.topCountry.pieces} pieces
+          </span>
         </div>
       </div>
     </Card>
   );
 };
 
-const Porcelain: React.FC = () => {
+const Categories: React.FC = () => {
   const f = useCurrentFrame();
-  const rows = data.stats.topCategories;
+  const rows = stats.topCategories;
   return (
-    <Card start={S.porcelain} next={S.sold} bg={C.gold} origin={[960, 300]}>
+    <Card start={S.categories} next={S.sold} bg={C.gold} origin={[960, 300]}>
       <Shape
         kind="plate"
-        x={120}
-        y={1260}
+        x={40}
+        y={1470}
         size={640}
         rotate={f * 0.7}
         stroke={C.cobalt}
@@ -827,19 +837,18 @@ const Porcelain: React.FC = () => {
       <Label
         y={300}
         color={C.oxblood}
-        show={progress(f, S.porcelain + 4, S.porcelain + 14, EASE_OUT)}
+        show={progress(f, S.categories + 4, S.categories + 14, EASE_OUT)}
       >
         TOP CATEGORIES
       </Label>
       {rows.map((r, k) => {
-        const s = pop(f, S.porcelain + 8 + k * 12, 12);
+        const s = pop(f, S.categories + 8 + k * 12, 12);
         const first = k === 0;
-        const top = first ? 400 : 700 + (k - 1) * 190;
+        const top = first ? 400 : 700 + (k - 1) * 175;
+        const color = first ? C.oxblood : C.cobalt;
         return (
           <div
-            key={r.en}
-            lang="ar"
-            dir="rtl"
+            key={r.name}
             style={{
               position: "absolute",
               top,
@@ -847,9 +856,9 @@ const Porcelain: React.FC = () => {
               right: 90,
               display: "flex",
               alignItems: "center",
-              gap: 28,
+              gap: 30,
               opacity: Math.min(1, s * 1.5),
-              transform: `translateX(${(1 - s) * -80}px)`,
+              transform: `translateX(${(1 - s) * 80}px)`,
             }}
           >
             <div
@@ -858,8 +867,8 @@ const Porcelain: React.FC = () => {
                 fontWeight: 900,
                 fontSize: first ? 190 : 130,
                 lineHeight: 1,
-                color: first ? C.oxblood : C.cobalt,
-                width: first ? 150 : 110,
+                color,
+                width: first ? 130 : 110,
                 textAlign: "center",
                 flex: "none",
               }}
@@ -869,28 +878,27 @@ const Porcelain: React.FC = () => {
             <div style={{ flex: 1 }}>
               <div
                 style={{
-                  fontFamily: FONTS.arabic,
+                  fontFamily: FONTS.display,
+                  fontStyle: "italic",
                   fontWeight: 700,
-                  fontSize: first ? 104 : 72,
-                  lineHeight: 1.15,
-                  color: first ? C.oxblood : C.cobalt,
+                  fontSize: first ? 100 : 74,
+                  lineHeight: 1.05,
+                  color,
                 }}
               >
-                {r.ar}
+                {r.name}
               </div>
               <div
-                dir="ltr"
                 style={{
                   fontFamily: FONTS.body,
                   fontWeight: 600,
-                  fontSize: first ? 34 : 28,
-                  letterSpacing: "0.24em",
-                  color: first ? C.oxblood : C.cobalt,
-                  textAlign: "right",
-                  opacity: 0.8,
+                  fontSize: first ? 36 : 30,
+                  letterSpacing: "0.2em",
+                  color,
+                  opacity: 0.85,
                 }}
               >
-                {r.en.toUpperCase()}
+                {r.pieces} PIECES
               </div>
             </div>
             {first ? (
@@ -914,15 +922,23 @@ const Porcelain: React.FC = () => {
           </div>
         );
       })}
-      <Ar
-        y={1110}
-        size={58}
+      <Line
+        y={1080}
+        size={52}
         color={C.oxblood}
-        weight={600}
-        show={progress(f, S.porcelain + 44, S.porcelain + 58, EASE_OUT)}
+        show={progress(f, S.categories + 44, S.categories + 58, EASE_OUT)}
       >
-        البورسلين كان نجم السنة
-      </Ar>
+        Favourite style: {stats.topStyle.name}
+      </Line>
+      <Label
+        y={1160}
+        color={C.oxblood}
+        size={30}
+        spacing="0.24em"
+        show={progress(f, S.categories + 50, S.categories + 62, EASE_OUT)}
+      >
+        {stats.topStyle.pieces} PIECES
+      </Label>
     </Card>
   );
 };
@@ -930,19 +946,14 @@ const Porcelain: React.FC = () => {
 const Sold: React.FC = () => {
   const f = useCurrentFrame();
   const tiles = data.sold as Piece[];
-  const T = 150;
+  const T = 146;
   const gap = 12;
   const cols = 5;
   const gridW = cols * T + (cols - 1) * gap;
   const left = (W - gridW) / 2;
-  const n = Math.round(
-    interpolate(f, [S.sold + 6, S.sold + 40], [0, data.stats.sold], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASE_OUT,
-    }),
-  );
-  const plus = pop(f, S.sold + 41, 9);
+  const n = count(f, S.sold + 6, S.sold + 40, stats.sold);
+  const more = stats.sold - tiles.length;
+  const drift = progress(f, S.sold, S.jewel + 12, EASE_IN_OUT);
   return (
     <Card start={S.sold} next={S.jewel} bg={C.cobaltDeep} origin={[540, 960]}>
       <Shape
@@ -972,10 +983,9 @@ const Sold: React.FC = () => {
         FOUND NEW HOMES
       </Label>
       <div
-        dir="rtl"
         style={{
           position: "absolute",
-          top: 340,
+          top: 335,
           left: 80,
           right: 80,
           display: "flex",
@@ -985,44 +995,49 @@ const Sold: React.FC = () => {
         }}
       >
         <div
-          dir="ltr"
           style={{
             fontFamily: FONTS.display,
             fontWeight: 900,
-            fontSize: 210,
+            fontSize: 200,
             lineHeight: 1,
             color: C.cream,
             textShadow: `8px 8px 0 ${C.gold}`,
           }}
         >
           {n}
-          <span style={{ fontSize: 130, color: C.gold, opacity: plus }}>+</span>
         </div>
         <div
-          lang="ar"
           style={{
-            fontFamily: FONTS.arabic,
-            fontWeight: 700,
-            fontSize: 66,
-            lineHeight: 1.2,
+            fontFamily: FONTS.display,
+            fontStyle: "italic",
+            fontWeight: 600,
+            fontSize: 58,
+            lineHeight: 1.1,
             color: C.cream,
             opacity: progress(f, S.sold + 10, S.sold + 24, EASE_OUT),
           }}
         >
-          قطعة لقت
+          pieces found
           <br />
-          بيت جديد
+          new homes
         </div>
       </div>
+      <Line
+        y={548}
+        size={44}
+        color={C.gold}
+        show={progress(f, S.sold + 40, S.sold + 54, EASE_OUT)}
+        font="body"
+      >
+        that&rsquo;s {stats.soldShare}
+      </Line>
       {Array.from({ length: 20 }).map((_, k) => {
         const col = k % cols;
         const row = Math.floor(k / cols);
-        // Fill right-to-left, the way an Arabic reader scans the wall.
-        const x = left + (cols - 1 - col) * (T + gap);
-        const drift = progress(f, S.sold, S.jewel + 12, EASE_IN_OUT);
-        const y = 610 + row * (T + gap) - 6 * drift;
+        const x = left + col * (T + gap);
+        const y = 618 + row * (T + gap) - 6 * drift;
         const s = pop(f, S.sold + 8 + k * 2, 13);
-        const rot = (seeded(k + 31) - 0.5) * 5;
+        const rot = (seeded(k + 31) - 0.5) * 5 + (col - 2) * 0.8 * drift;
         const style: React.CSSProperties = {
           position: "absolute",
           left: x,
@@ -1031,7 +1046,7 @@ const Sold: React.FC = () => {
           height: T,
           borderRadius: 18,
           overflow: "hidden",
-          transform: `rotate(${rot + (col - 2) * 0.8 * drift}deg) scale(${s * (1 + 0.025 * drift)})`,
+          transform: `rotate(${rot}deg) scale(${s * (1 + 0.025 * drift)})`,
           opacity: Math.min(1, s * 1.6),
           boxShadow: "0 8px 20px rgba(0,0,0,0.35)",
         };
@@ -1048,21 +1063,36 @@ const Sold: React.FC = () => {
         return (
           <div
             key={k}
-            lang="ar"
-            dir="rtl"
             style={{
               ...style,
               background: C.gold,
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              fontFamily: FONTS.arabic,
-              fontWeight: 700,
-              fontSize: 36,
               color: C.cobaltDeep,
             }}
           >
-            وكمان…
+            <div
+              style={{
+                fontFamily: FONTS.display,
+                fontWeight: 900,
+                fontSize: 42,
+                lineHeight: 1,
+              }}
+            >
+              +{more}
+            </div>
+            <div
+              style={{
+                fontFamily: FONTS.body,
+                fontWeight: 700,
+                fontSize: 24,
+                letterSpacing: "0.18em",
+              }}
+            >
+              MORE
+            </div>
           </div>
         );
       })}
@@ -1100,14 +1130,14 @@ const Jewel: React.FC = () => {
       >
         PIECE OF THE YEAR
       </Label>
-      <Ar
-        y={335}
-        size={104}
+      <Line
+        y={345}
+        size={92}
         color={C.gold}
         show={progress(f, S.jewel + 6, S.jewel + 20, EASE_OUT)}
       >
-        جوهرة السنة
-      </Ar>
+        Our crown jewel
+      </Line>
       <div
         style={{
           position: "absolute",
@@ -1152,15 +1182,14 @@ const Jewel: React.FC = () => {
           />
         );
       })}
-      <Ar
-        y={1085}
-        size={54}
+      <Line
+        y={1080}
+        size={62}
         color={C.cream}
-        weight={600}
         show={progress(f, S.jewel + 22, S.jewel + 36, EASE_OUT)}
       >
-        جردينة مطلية بماء الذهب عيار 24
-      </Ar>
+        The Large Jardinière
+      </Line>
       <Label
         y={1172}
         size={28}
@@ -1168,7 +1197,7 @@ const Jewel: React.FC = () => {
         color={C.goldSoft}
         show={progress(f, S.jewel + 28, S.jewel + 40, EASE_OUT)}
       >
-        LARGE JARDINIÈRE · 24K GOLD-PLATED
+        24K GOLD-PLATED · STAMPED
       </Label>
     </Card>
   );
@@ -1177,20 +1206,25 @@ const Jewel: React.FC = () => {
 const Summary: React.FC = () => {
   const f = useCurrentFrame();
   const tiles = [
+    { big: `${stats.pieces}`, label: "pieces", bg: C.cream, fg: C.cobalt },
     {
-      big: `${data.stats.pieces}+`,
-      ar: "قطعة فريدة",
-      bg: C.cream,
-      fg: C.cobalt,
+      big: `${stats.countries}`,
+      label: "countries",
+      bg: C.emerald,
+      fg: C.cream,
     },
-    { big: `${data.stats.countries}`, ar: "دولة", bg: C.emerald, fg: C.cream },
     {
-      big: `${data.stats.sold}+`,
-      ar: "لقت بيت جديد",
+      big: `${stats.sold}`,
+      label: "found new homes",
       bg: C.oxblood,
       fg: C.gold,
     },
-    { big: "#1", ar: "البورسلين", bg: C.gold, fg: C.oxblood },
+    {
+      big: "#1",
+      label: stats.topCategories[0].name.toLowerCase(),
+      bg: C.gold,
+      fg: C.oxblood,
+    },
   ];
   return (
     <Card start={S.summary} next={S.end} bg={C.espresso} origin={[540, 1200]}>
@@ -1225,16 +1259,15 @@ const Summary: React.FC = () => {
           reveal={progress(f, S.summary + 4, S.summary + 26, EASE_OUT)}
         />
       </div>
-      <Ar
+      <Line
         y={455}
-        size={62}
+        size={60}
         color={C.cream}
         show={progress(f, S.summary + 10, S.summary + 22, EASE_OUT)}
       >
-        حصاد 2026
-      </Ar>
+        2026 in pieces
+      </Line>
       <div
-        dir="rtl"
         style={{
           position: "absolute",
           top: 560,
@@ -1249,7 +1282,7 @@ const Summary: React.FC = () => {
           const s = pop(f, S.summary + 8 + k * 4, 12);
           return (
             <div
-              key={t.ar}
+              key={t.label}
               style={{
                 width: 420,
                 height: 250,
@@ -1264,7 +1297,6 @@ const Summary: React.FC = () => {
               }}
             >
               <div
-                dir="ltr"
                 style={{
                   fontFamily: FONTS.display,
                   fontWeight: 900,
@@ -1276,29 +1308,29 @@ const Summary: React.FC = () => {
                 {t.big}
               </div>
               <div
-                lang="ar"
                 style={{
-                  fontFamily: FONTS.arabic,
-                  fontWeight: 700,
-                  fontSize: 46,
+                  fontFamily: FONTS.display,
+                  fontStyle: "italic",
+                  fontWeight: 600,
+                  fontSize: 42,
                   lineHeight: 1.3,
                   color: t.fg,
                 }}
               >
-                {t.ar}
+                {t.label}
               </div>
             </div>
           );
         })}
       </div>
-      <Ar
-        y={1105}
-        size={54}
+      <Line
+        y={1108}
+        size={46}
         color={C.cream}
         show={progress(f, S.summary + 26, S.summary + 40, EASE_OUT)}
       >
-        شكراً إنكم كنتوا معانا في 2026
-      </Ar>
+        Thank you for being part of our first year.
+      </Line>
       <div
         style={{
           position: "absolute",
@@ -1334,7 +1366,7 @@ export const YearInReview: React.FC<YearInReviewProps> = ({
     <Website />
     <Pieces />
     <Countries />
-    <Porcelain />
+    <Categories />
     <Sold />
     <Jewel />
     <Summary />

@@ -1,59 +1,56 @@
 # 2026 in review: caption and claims
 
-An organic Reel (and Story share), for any time in December 2026. Every number on screen is explained in [Claims and evidence](#claims-and-evidence) below.
+An organic Reel (and Story share) in English, for any time in December 2026. Every number on screen is explained in [Claims and evidence](#claims-and-evidence) below.
 
-## Instagram caption (Arabic)
+## Instagram caption (English)
+
+```
+Formanova 2026: the year in pieces 🖤
+
+✨ 283 pieces listed in our first year
+🌍 from 14 countries, with Italy at no. 1
+🏆 porcelain, our top category (and Bleu Blanc, our favourite style)
+🏡 231 pieces found new homes: more than 4 in every 5
+👑 and our crown jewel: the 24K gold-plated jardinière
+
+Thank you for being part of our first year 🤍 More pieces and stories in 2027.
+
+🛒 formanovavintage.com (link in bio)
+#FormanovaVintage #2026InReview #Antiques #VintageDecor #Vintage
+```
+
+## Instagram caption (Arabic, optional)
 
 ```
 حصاد فورمانوفا 2026 🖤
-سنتنا… في أرقام:
 
-✨ أكتر من 69 قطعة فريدة عرضناها
-🌍 من 11 دولة… وإيطاليا رقم 1
-🏆 البورسلين كان نجم السنة
-🏡 أكتر من 19 قطعة لقت بيت جديد
+✨ 283 قطعة عرضناها في أول سنة
+🌍 من 14 دولة… وإيطاليا رقم 1
+🏆 البورسلين كان نجم السنة (والبلو بلان الستايل المفضل)
+🏡 231 قطعة لقت بيت جديد… أكتر من 4 من كل 5
 👑 وجوهرة السنة: الجردينة المطلية بماء الذهب عيار 24
 
-شكراً إنكم كنتوا معانا في أول سنة لموقعنا 🤍
-2027 فيها قطع وحكايات أكتر… خليكم قريبين.
+شكراً إنكم كنتوا معانا في أول سنة لينا 🤍
+2027 فيها قطع وحكايات أكتر.
 
 🛒 formanovavintage.com (اللينك في البايو)
 #فورمانوفا #حصاد_2026 #أنتيكات #فينتاج #ديكور #FormanovaVintage
 ```
 
-## Instagram caption (English, optional)
-
-```
-Formanova 2026, in numbers 🖤
-
-✨ 69+ one-of-a-kind pieces
-🌍 from 11 countries, with Italy at no. 1
-🏆 porcelain, our top category
-🏡 19+ pieces found new homes
-👑 and our piece of the year: the 24K gold-plated jardinière
-
-Thank you for our first year online 🤍 More pieces and stories in 2027.
-
-🛒 formanovavintage.com (link in bio)
-#FormanovaVintage #2026InReview #Antiques #VintageDecor
-```
-
 ## Claims and evidence
 
-All counts are recorded, piece by piece, in `Content/Production/src/data/campaigns/2026-12-year-in-review.json`. They come from two sources:
-
-- **The store catalogue:** the public catalogue at formanovavintage.com, read at 16:16 UTC on 3 December 2026.
-- **The campaign checks:** the product checks recorded for this year's campaigns on 30 October, 6 November, 21 November and 27 November.
+The counts come from the owner's Shopify product export of 3 December 2026: 284 products, 65 active and 219 draft. The export itself is not in this repository because it holds private business data (costs, inventory). The counts and the rules behind them are in `Content/Production/src/data/campaigns/2026-12-year-in-review.json`.
 
 | On screen | Evidence |
 |---|---|
-| «2026 · أول سنة لموقعنا» (our first year online) | The store's catalogue begins with pieces created on 21–23 March 2026 |
-| **69+** one-of-a-kind pieces | 69 distinct pieces (by title) listed on 3 December or recorded at a campaign check. The "+" is deliberate: pieces sold and removed before 30 October were never recorded |
-| **11** countries, Italy no. 1 (7 pieces) | The origin named in each title: Italy 7 (Murano and Italian), Czech Republic 4 (Bohemian and Czech), France 4, Germany 3, Japan 3, England 2, China 1 (Canton), Netherlands 1 (Delft), Portugal 1, Poland 1 (Hefra), Egypt 1. Styles such as chinoiserie, Satsuma or Capodimonte are not counted as origins |
-| Top categories: porcelain, vases, statues and figurines | Titles naming the category: porcelain 37, vases 15, statues and figurines 12 (a piece can count in more than one) |
-| **19+** pieces found new homes | 13 pieces sold out on the store on 3 December, plus 6 recorded sold out on 27 November and since removed. Also a lower bound, for the same reason. The wall shows all 19, each a distinct piece |
-| «جوهرة السنة» (piece of the year): the 24K gold-plated jardinière | The brand's pick: the highest-priced piece listed in 2026 (EGP 44,999.99), still available on 3 December |
+| «2026 · Our first year online» | The store's public catalogue begins with pieces created on 21–23 March 2026 |
+| **283** pieces listed | Every product in the export except one empty placeholder (no photographs, price 0) |
+| **14** countries, Italy no. 1 (31 pieces) | The origin named in each title. Italy 31 (Murano and Italian), France 19, Czech Republic 13 (Bohemian and Czech), England 9, Japan 9, Germany 7, China 5, Netherlands 5, Portugal 2, Greece 2, Belgium 1, Poland 1, India 1, Egypt 1. Words naming a theme or style rather than an origin (Spanish-themed, Greek goddess, Turkish coffee, chinoiserie, Satsuma, cloisonné) are not counted |
+| Top categories: porcelain 95, vases 66, statues 33 · favourite style: Bleu Blanc 58 | The store's own product tags |
+| **231** pieces found new homes, "more than 4 in every 5" | The owner's rule: every draft has sold (218), plus active listings with no stock left (13). 231 of 283 is 81.6% |
+| The wall of 19 photographs and "+212 more" | 19 of the 231 sold pieces, each sold according to the export; 231 − 19 = 212 |
+| "Our crown jewel": the 24K gold-plated jardinière | The brand's pick: the highest-priced product in the export (EGP 44,999.99), still available on 3 December |
 
 **Before posting:**
-- **Sales total:** Shopify holds the real number of pieces sold this year. If you want to show it instead of 19+, change `stats.sold` in `src/creatives/year-in-review/year-in-review.json` and re-render (about 3 minutes).
-- **Jardinère:** if it sells before the post goes up, it still works as the piece of the year, but don't describe it as available.
+- **The rule's edge case:** two drafts still show stock in the export (a Bohemian Czech crystal vase and a Bleu Blanc potiche). They count as sold under the rule. If they haven't sold, the true numbers are 229 found new homes and "+210 more".
+- **Changing a number:** edit `stats` in `Content/Production/src/creatives/year-in-review/year-in-review.json` and run `npm run render -- YearInReview2026` (about 3 minutes).
