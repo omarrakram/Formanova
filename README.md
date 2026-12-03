@@ -18,6 +18,12 @@ This repository is the brand's content studio: campaigns, brand standards and th
 
 ## Featured work
 
+### 2026 in review: Formanova's year in numbers
+
+<a href="Content/Ads/2026-12-year-in-review/creative-01-2026-in-review/final/formanova-2026-in-review-24s.mp4"><img src="Content/Ads/2026-12-year-in-review/creative-01-2026-in-review/cover.jpg" width="200" alt="Summary card of the 2026 in review Reel: 69+ one-of-a-kind pieces, 11 countries, 19+ found new homes, porcelain at number one"></a>
+
+A 24-second Reel in the style of end-of-year app recaps, in Formanova's own colours: 69+ one-of-a-kind pieces, from 11 countries, porcelain at no. 1, 19+ pieces found new homes, and the 24K gold-plated jardinière as the piece of the year. See the [overview](Content/Ads/2026-12-year-in-review/README.md) and the [caption and evidence](Content/Ads/2026-12-year-in-review/caption.md).
+
 ### 40% off everything: Fri 27 Nov, 8 PM → Sun 29 Nov, 11:59 PM
 
 <table>
@@ -174,6 +180,7 @@ Formanova/
 ├── Content/
 │   ├── Brand/                       Brand guidelines and master assets
 │   ├── Ads/
+│   │   ├── 2026-12-year-in-review/  2026 in review Reel: caption, licensing, manifest, film
 │   │   ├── 2026-11-weekend-40/      40% weekend: ad copy, licensing, manifest, eight films
 │   │   ├── 2026-11-bogo-weekend/    Buy 1 Get 1 weekend: strategy, ad copy, licensing, manifest, three films
 │   │   ├── 2026-11-black-friday/    Black Friday: strategy, ad copy, licensing, manifest, two films
@@ -185,7 +192,7 @@ Formanova/
 | Area | Start here |
 |---|---|
 | Brand identity, colour, type, voice, claims policy | [Content/Brand/brand-guidelines.md](Content/Brand/brand-guidelines.md) |
-| Campaigns and deliverables | [40% weekend](Content/Ads/2026-11-weekend-40/README.md) · [Buy 1 Get 1 weekend](Content/Ads/2026-11-bogo-weekend/README.md) · [Black Friday 2026](Content/Ads/2026-11-black-friday/README.md) · [October 2026](Content/Ads/2026-10-sales-launch/README.md) |
+| Campaigns and deliverables | [2026 in review](Content/Ads/2026-12-year-in-review/README.md) · [40% weekend](Content/Ads/2026-11-weekend-40/README.md) · [Buy 1 Get 1 weekend](Content/Ads/2026-11-bogo-weekend/README.md) · [Black Friday 2026](Content/Ads/2026-11-black-friday/README.md) · [October 2026](Content/Ads/2026-10-sales-launch/README.md) |
 | How content is organised | [Content/README.md](Content/README.md) |
 | Rebuilding the videos | [Content/Production/README.md](Content/Production/README.md) |
 

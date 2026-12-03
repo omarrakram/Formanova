@@ -75,6 +75,7 @@ jobs:
           npx remotion still W40Friday out/w40-friday-frame-120.png --frame=120 --props='{"variant":"W40Friday","audio":false}'
           npx remotion still W40SatB out/w40-sat-b-frame-60.png --frame=60 --props='{"variant":"W40SatB","audio":false}'
           npx remotion still W40SunA out/w40-sun-a-frame-40.png --frame=40 --props='{"variant":"W40SunA","audio":false}'
+          npx remotion still YearInReview2026 out/year-in-review-frame-505.png --frame=505 --props='{"audio":false}'
 
       - name: Score generator runs and reproduces the masters
         run: |

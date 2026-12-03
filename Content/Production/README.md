@@ -9,6 +9,7 @@ Production/
 │   ├── brand/                      Design tokens (colour, type, safe zones) and font loading
 │   ├── components/                 Photo, Arch, Logo, PriceTag, CollectionChip, grain, safe-zone guide
 │   ├── creatives/
+│   │   ├── year-in-review/         2026 in review Reel, 24 s (YearInReview.tsx + year-in-review.json)
 │   │   ├── weekend40/              40% weekend: one design (Weekend40.tsx), eight variants (w40-*.json)
 │   │   ├── bogo-tonight/           Buy 1 Get 1 01 · 1+1, Tonight   (BogoTonight.tsx + timeline.json)
 │   │   ├── bogo-pair/              Buy 1 Get 1 02 · Two Pieces, One Price (BogoPair.tsx + timeline.json)

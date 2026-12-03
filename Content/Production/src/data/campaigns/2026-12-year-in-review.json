@@ -1,0 +1,341 @@
+{
+  "campaign": "2026-12-year-in-review",
+  "checkedAt": "2026-12-03T16:16:49Z",
+  "creatives": {
+    "creative-01-2026-in-review": "src/creatives/year-in-review/year-in-review.json"
+  },
+  "fonts": {
+    "EBGaramond-Variable.ttf": [
+      "creative-01-2026-in-review"
+    ],
+    "ElMessiri-Variable.ttf": [
+      "creative-01-2026-in-review"
+    ],
+    "PlayfairDisplay-Variable.ttf": [
+      "creative-01-2026-in-review"
+    ]
+  },
+  "scores": {
+    "creative-01-2026-in-review": "yir-2026-score.wav"
+  },
+  "stats": {
+    "sources": "The public store catalogue (formanovavintage.com/products.json) read at 16:16 UTC on 3 December 2026, plus the product checks recorded for the 2026 campaigns on 30 October, 6 November, 21 November and 27 November (src/data/campaigns). Pieces are matched by title; a piece listed twice under the same title counts once.",
+    "pieces": {
+      "value": 69,
+      "rule": "Distinct pieces listed on the store on 3 December or recorded at a campaign check. A lower bound: pieces sold and removed before 30 October were never recorded.",
+      "titles": [
+        "Antique Italian Figurine with Intricate Sculptural Detailing",
+        "Antique Italian Murano Ashtray in Aubergine",
+        "Antique Japanese Crackle Platter – Stamped",
+        "Antique Japanese Porcelain 7-Piece Set with Raised Figurines",
+        "Authentic Antique French Spelter (Semi-Bronze) Statue – Three Dogs – Solid Wood Base",
+        "Bird Chinoiserie Figurines – Hand-Painted & Hand-Formed",
+        "Biscuit Porcelain Duck Figurine",
+        "Bleu Blanc Box: Antique Style, White & Blue Floral Design",
+        "Bleu Blanc Crackle Porcelain Bonbonnière – Hand-Painted Cupid Design",
+        "Bleu Blanc Mannequin Vase – Hand-Painted Porcelain",
+        "Bleu Blanc Parrot: Capodmonte Style",
+        "Bleu Blanc Porcelain Cachepots with Matching Saucers",
+        "Bleu Blanc Porcelain Ginger Jar",
+        "Bleu Blanc Porcelain Potiche with Floral Motifs & Brass-Rimmed Lid",
+        "Bleu Blanc Porcelain Vases",
+        "Bleu Blanc Rabbit Bonbonnière: A Touch of Whimsy",
+        "Bohemian Crystal Vase with Floral Motifs & Gold Detailing",
+        "Bohemian Crystal Vase: Exquisite Rarity",
+        "Canton Porcelain Cachepot with Matching Plate & Intricate Figurative Motifs",
+        "Celadon Porcelain Dog Figurine",
+        "Chinoiserie Hand-Carved Horse Pair Statue – Large Size",
+        "Chinoiserie Lacquer Vases",
+        "Chinoiserie Plate with Distinctive Artwork – Stamped",
+        "Chinoiserie Porcelain Vase with Miniature Figurative & Floral Motifs",
+        "Chinoiserie Satsuma Potiche with Hand-Painted Bride Motif",
+        "Dutch Delft Porcelain Plaque with Wooden Frame",
+        "English Silver Blend Serving Tray",
+        "European Porcelain Figurine – Lady with Bonnet – Blue & White Dress",
+        "French Wooden Frame",
+        "German Bavaria Porcelain Bonbonnière with Floral Motifs & Gold Detailing",
+        "German Porcelain Plate with Miniature Artwork",
+        "German Stamped & Numbered Ashtray",
+        "Italian Murano Glass Vase",
+        "Japanese Porcelain Fisherman: Hand-Painted Classic Figurine",
+        "Large Bleu Blanc Porcelain Fruit Plate",
+        "Large Bleu Blanc Porcelain Fruit Plate – Pierced Floral Design",
+        "Large Chinoiserie Lady, Horse & Floral Lamp with Clock",
+        "Large Egyptian Countryside Painted Pottery Platter",
+        "Large Grey-Green Bohemian Crystal Vase with Floral Motifs & Gold Detailing",
+        "Large Heavy Italian Murano Glass Vase with Multicolored Swirls",
+        "Large Heavy Murano Glass Vase in Royal Deep Blue",
+        "Large Italian Murano Flûteira – Multicolored Art Glass",
+        "Large Jardinère – Stamped & 24K Gold-Plated",
+        "Large Lacquer Vase with Bronze Detailing & Decorative Base",
+        "Large Victorian Resin Shoe Model",
+        "Large Vintage Chinoiserie Cachepot with Red Mark, Figures & Birds",
+        "Limoges Bonbonnière: Timeless Elegance in Porcelain",
+        "Majestic Porcelain Elephant Side Table",
+        "Marrakech Bonbonnière",
+        "Murano Glass Vase",
+        "Pair of Chinoiserie Potiches with Bride Motif",
+        "Porcelain Decorative Jars",
+        "Portuguese Floral Potiche with Lid in Delicate Pastel Tones",
+        "Raised Cloisonné Lidded Jar – Antique",
+        "Rare Chinoiserie Egg with Raised Floral & Fan Motifs and Gold Detailing",
+        "Romeo & Juliet Porcelain Figurines",
+        "Romeo & Juliet Portraits: Wooden Frame, Porcelain Miniature",
+        "Romeo & Juliet: White & Burgundy Porcelain Lamp",
+        "Royal Doulton English Character Jug",
+        "Satsuma Chinoiserie Bonbonnière – Ladies & Floral Motifs",
+        "Silver-Plated Candelabrum",
+        "Stamped Porcelain Centerpiece with Solid Bronze Figurine – Cobalt Color",
+        "Statue of Tyche – Greek Goddess of Fortune",
+        "Sèvres Château Ornate Candlestick with Hand-Painted Porcelain Birds",
+        "Two-Tier Porcelain Cookie Flotera",
+        "Vintage Cobalt Blue Vase: Mid-Century Modern Elegance",
+        "Vintage Crystal Bowl with Silver-Plated Rim – Hefra, Poland, 1970s",
+        "Vintage Czech Hand-Cut Crystal Vase",
+        "Wooden Hand Fan – Handcrafted Design"
+      ]
+    },
+    "sold": {
+      "value": 19,
+      "rule": "Sold out on the store on 3 December, or recorded sold out at a campaign check. A lower bound for the same reason.",
+      "titles": [
+        "Antique Italian Murano Ashtray in Aubergine",
+        "Bleu Blanc Box: Antique Style, White & Blue Floral Design",
+        "Bleu Blanc Porcelain Ginger Jar",
+        "Bleu Blanc Rabbit Bonbonnière: A Touch of Whimsy",
+        "Bohemian Crystal Vase with Floral Motifs & Gold Detailing",
+        "Canton Porcelain Cachepot with Matching Plate & Intricate Figurative Motifs",
+        "Chinoiserie Porcelain Vase with Miniature Figurative & Floral Motifs",
+        "English Silver Blend Serving Tray",
+        "European Porcelain Figurine – Lady with Bonnet – Blue & White Dress",
+        "German Porcelain Plate with Miniature Artwork",
+        "Italian Murano Glass Vase",
+        "Large Chinoiserie Lady, Horse & Floral Lamp with Clock",
+        "Large Grey-Green Bohemian Crystal Vase with Floral Motifs & Gold Detailing",
+        "Large Heavy Italian Murano Glass Vase with Multicolored Swirls",
+        "Large Italian Murano Flûteira – Multicolored Art Glass",
+        "Pair of Chinoiserie Potiches with Bride Motif",
+        "Raised Cloisonné Lidded Jar – Antique",
+        "Stamped Porcelain Centerpiece with Solid Bronze Figurine – Cobalt Color",
+        "Vintage Czech Hand-Cut Crystal Vase"
+      ]
+    },
+    "countries": {
+      "value": 11,
+      "rule": "The country or region named in the piece's title (Murano and Italian: Italy; Bohemian and Czech: Czech Republic; Sèvres, Limoges and French: France; Canton: China; and so on). Styles such as chinoiserie, Satsuma or Capodimonte are not counted as origins.",
+      "byCountry": {
+        "Italy": [
+          "Antique Italian Figurine with Intricate Sculptural Detailing",
+          "Antique Italian Murano Ashtray in Aubergine",
+          "Italian Murano Glass Vase",
+          "Large Heavy Italian Murano Glass Vase with Multicolored Swirls",
+          "Large Heavy Murano Glass Vase in Royal Deep Blue",
+          "Large Italian Murano Flûteira – Multicolored Art Glass",
+          "Murano Glass Vase"
+        ],
+        "Czech Republic": [
+          "Bohemian Crystal Vase with Floral Motifs & Gold Detailing",
+          "Bohemian Crystal Vase: Exquisite Rarity",
+          "Large Grey-Green Bohemian Crystal Vase with Floral Motifs & Gold Detailing",
+          "Vintage Czech Hand-Cut Crystal Vase"
+        ],
+        "France": [
+          "Authentic Antique French Spelter (Semi-Bronze) Statue – Three Dogs – Solid Wood Base",
+          "French Wooden Frame",
+          "Limoges Bonbonnière: Timeless Elegance in Porcelain",
+          "Sèvres Château Ornate Candlestick with Hand-Painted Porcelain Birds"
+        ],
+        "Germany": [
+          "German Bavaria Porcelain Bonbonnière with Floral Motifs & Gold Detailing",
+          "German Porcelain Plate with Miniature Artwork",
+          "German Stamped & Numbered Ashtray"
+        ],
+        "Japan": [
+          "Antique Japanese Crackle Platter – Stamped",
+          "Antique Japanese Porcelain 7-Piece Set with Raised Figurines",
+          "Japanese Porcelain Fisherman: Hand-Painted Classic Figurine"
+        ],
+        "England": [
+          "English Silver Blend Serving Tray",
+          "Royal Doulton English Character Jug"
+        ],
+        "China": [
+          "Canton Porcelain Cachepot with Matching Plate & Intricate Figurative Motifs"
+        ],
+        "Netherlands": [
+          "Dutch Delft Porcelain Plaque with Wooden Frame"
+        ],
+        "Portugal": [
+          "Portuguese Floral Potiche with Lid in Delicate Pastel Tones"
+        ],
+        "Poland": [
+          "Vintage Crystal Bowl with Silver-Plated Rim – Hefra, Poland, 1970s"
+        ],
+        "Egypt": [
+          "Large Egyptian Countryside Painted Pottery Platter"
+        ]
+      }
+    },
+    "topCategories": {
+      "rule": "Pieces whose titles name the category; a piece can belong to more than one.",
+      "counts": {
+        "Porcelain": 37,
+        "Vases": 15,
+        "Statues & figurines": 12,
+        "Glass & crystal": 11,
+        "Plates & platters": 11
+      }
+    },
+    "pieceOfTheYear": {
+      "title": "Large Jardinère – Stamped & 24K Gold-Plated",
+      "rule": "Brand's pick: the highest-priced piece listed in 2026 (EGP 44,999.99, still available on 3 December)."
+    },
+    "firstYearOnline": {
+      "rule": "The store's catalogue begins with pieces created on 21–23 March 2026, so 2026 is the website's first year."
+    }
+  },
+  "snapshot": {
+    "sevres-candlestick": {
+      "price": "14399.99",
+      "available": true
+    },
+    "elephant-side-table": {
+      "price": "7349.99",
+      "available": true
+    },
+    "murano-amber-vase": {
+      "price": "3499.00",
+      "available": true,
+      "asOf": "2026-10-30T08:05:28Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "chinoiserie-egg": {
+      "price": "1799.99",
+      "available": true
+    },
+    "spelter-dogs": {
+      "price": "11749.99",
+      "available": true
+    },
+    "satsuma-bonbonniere": {
+      "price": "1849.00",
+      "available": true,
+      "asOf": "2026-10-30T08:05:28Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "japanese-crackle-platter": {
+      "price": "4449.99",
+      "available": true
+    },
+    "chinoiserie-cachepot": {
+      "price": "5399.99",
+      "available": true
+    },
+    "bleu-blanc-potiche": {
+      "price": "949.00",
+      "available": true,
+      "asOf": "2026-10-30T08:05:28Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "satsuma-potiche": {
+      "price": "1149.99",
+      "available": true
+    },
+    "murano-fluteira": {
+      "price": "3149.99",
+      "available": false
+    },
+    "german-plate": {
+      "price": "1499.99",
+      "available": false
+    },
+    "murano-swirl-vase": {
+      "price": "6599.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "cobalt-centerpiece": {
+      "price": "12749.99",
+      "available": false
+    },
+    "czech-crystal-vase": {
+      "price": "5699.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "canton-cachepot": {
+      "price": "5099.99",
+      "available": false
+    },
+    "cloisonne-jar": {
+      "price": "6599.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "bohemian-gold-vase": {
+      "price": "2999.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "chinoiserie-potiches-pair": {
+      "price": "2249.99",
+      "available": false
+    },
+    "italian-murano-vase": {
+      "price": "4199.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "bleu-blanc-ginger-jar": {
+      "price": "1899.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "grey-green-bohemian-vase": {
+      "price": "2999.00",
+      "available": false
+    },
+    "chinoiserie-lady-lamp": {
+      "price": "4199.99",
+      "available": false
+    },
+    "silver-tray": {
+      "price": "3999.00",
+      "available": false
+    },
+    "chinoiserie-mini-vase": {
+      "price": "899.99",
+      "available": false
+    },
+    "murano-ashtray": {
+      "price": "2649.99",
+      "available": false
+    },
+    "lady-with-bonnet": {
+      "price": "2049.99",
+      "available": false
+    },
+    "bleu-blanc-rabbit": {
+      "price": "3299.99",
+      "available": false
+    },
+    "bleu-blanc-box": {
+      "price": "2999.99",
+      "available": false
+    },
+    "bleu-blanc-parrot": {
+      "price": "6999.99",
+      "available": true
+    },
+    "jardiniere": {
+      "price": "44999.99",
+      "available": true
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "campaign": "2026-12-year-in-review",
+  "deliverables": [
+    {
+      "id": "creative-01-2026-in-review",
+      "title": "2026 in review (Egyptian Arabic, organic Reel)",
+      "file": "creative-01-2026-in-review/final/formanova-2026-in-review-24s.mp4",
+      "spec": {
+        "container": "mp4",
+        "videoCodec": "h264",
+        "pixelFormat": "yuv420p",
+        "colorSpace": "bt709",
+        "width": 1080,
+        "height": 1920,
+        "frameRate": "30/1",
+        "frames": 720,
+        "durationSeconds": 24.0,
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "audioChannels": 2,
+        "maxSizeMB": 50
+      }
+    }
+  ],
+  "requiredFiles": [
+    "README.md",
+    "caption.md",
+    "licensing.md",
+    "asset-manifest.csv",
+    "qa/safe-zone-check.jpg",
+    "creative-01-2026-in-review/cover.jpg",
+    "creative-01-2026-in-review/contact-sheet.jpg"
+  ]
+}

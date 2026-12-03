@@ -8,7 +8,8 @@
  * Pipeline per creative:
  *   1. Remotion renders the picture (H.264 High, yuv420p, BT.709, CRF 17).
  *   2. Remotion's bundled FFmpeg muxes the master score WAV as AAC-LC
- *      320 kb/s and trims the container to exactly 15.000 s (450 frames).
+ *      320 kb/s and trims the container to the film's exact length: 15.000 s
+ *      (450 frames) for the ads, `seconds` where a creative sets it.
  *      The video stream is copied, never re-encoded.
  *
  * Remotion normally downloads its own headless Chrome. Where that is not
@@ -28,8 +29,21 @@ const ADS = path.resolve(ROOT, "..", "Ads");
 const CAMPAIGN = path.join(ADS, "2026-10-sales-launch");
 const BLACK_FRIDAY = path.join(ADS, "2026-11-black-friday");
 const BOGO = path.join(ADS, "2026-11-bogo-weekend");
+const YEAR_IN_REVIEW = path.join(ADS, "2026-12-year-in-review");
 
 const CREATIVES = [
+  {
+    id: "YearInReview2026",
+    title: "Formanova - 2026 in review (24s, Arabic)",
+    seconds: 24,
+    score: path.join(ROOT, "assets", "audio", "yir-2026-score.wav"),
+    output: path.join(
+      YEAR_IN_REVIEW,
+      "creative-01-2026-in-review",
+      "final",
+      "formanova-2026-in-review-24s.mp4",
+    ),
+  },
   {
     id: "BogoTonight",
     title: "Formanova - Buy 1 Get 1: 1+1 Tonight (15s, Arabic)",
@@ -197,7 +211,7 @@ for (const creative of CREATIVES) {
     "-ac",
     "2",
     "-t",
-    "15",
+    String(creative.seconds ?? 15),
     "-movflags",
     "+faststart",
     "-metadata",

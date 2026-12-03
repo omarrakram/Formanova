@@ -10,14 +10,30 @@ import { BogoPair } from "./creatives/bogo-pair/BogoPair";
 import { BogoTonight } from "./creatives/bogo-tonight/BogoTonight";
 import { Heritage } from "./creatives/heritage/Heritage";
 import { ProductAd } from "./creatives/product/ProductAd";
+import {
+  YEAR_IN_REVIEW_FRAMES,
+  YearInReview,
+} from "./creatives/year-in-review/YearInReview";
 
 /**
  * Formanova video compositions. Every ad is 1080x1920, 30 fps, 450 frames
- * (exactly 15.000 s), matching the declared deliverable specification.
+ * (exactly 15.000 s), matching the declared deliverable specification; the
+ * 2026 year-in-review Reel runs 720 frames (24.000 s).
  */
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Folder name="Year-in-Review-2026-12">
+        <Composition
+          id="YearInReview2026"
+          component={YearInReview}
+          width={VIDEO.width}
+          height={VIDEO.height}
+          fps={VIDEO.fps}
+          durationInFrames={YEAR_IN_REVIEW_FRAMES}
+          defaultProps={{ audio: true, showSafeZones: false }}
+        />
+      </Folder>
       <Folder name="Weekend-40-2026-11">
         {WEEKEND40_IDS.map((id) => (
           <Composition

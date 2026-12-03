@@ -625,9 +625,9 @@ const writeWav24 = (file, L, R) => {
   fs.writeFileSync(file, Buffer.concat([header, data]));
 };
 
-const master = (dry, reverbSend, reverbOpts, wet, file) => {
+const master = (dry, reverbSend, reverbOpts, wet, file, seconds = DURATION) => {
   const verb = fdnReverb(reverbSend, reverbOpts);
-  const n = Math.round(DURATION * SR);
+  const n = Math.round(seconds * SR);
   const L = new Float32Array(n);
   const R = new Float32Array(n);
   // Mix, then a gentle 35 Hz high-pass to remove DC and sub rumble.
@@ -663,7 +663,7 @@ const master = (dry, reverbSend, reverbOpts, wet, file) => {
     R[i] *= gain;
   }
   limit(L, R, dbToGain(CEILING_DBTP - 0.4));
-  // Click-free edges: 4 ms fade-in, 0.45 s fade-out ending exactly at 15.000 s.
+  // Click-free edges: 4 ms fade-in, 0.45 s fade-out ending exactly at the end.
   const fin = Math.round(0.004 * SR);
   const fout = Math.round(0.45 * SR);
   for (let i = 0; i < fin; i++) {
@@ -679,7 +679,7 @@ const master = (dry, reverbSend, reverbOpts, wet, file) => {
   const tp = 20 * Math.log10(Math.max(truePeak(L), truePeak(R)));
   writeWav24(file, L, R);
   console.log(
-    `${path.relative(ROOT, file)}  ${DURATION.toFixed(3)} s  ${lufs.toFixed(1)} LUFS  ${tp.toFixed(1)} dBTP`,
+    `${path.relative(ROOT, file)}  ${seconds.toFixed(3)} s  ${lufs.toFixed(1)} LUFS  ${tp.toFixed(1)} dBTP`,
   );
 };
 
@@ -1877,6 +1877,166 @@ const W40_SLUGS = [
 ];
 
 /* ------------------------------------------------------------------ */
+/* 2026 in review (24 s, D major, 120 BPM): an upbeat pop groove with a  */
+/* darbuka layer; accents land on every card change of the Reel.        */
+/* ------------------------------------------------------------------ */
+
+const YIR_SECONDS = 24;
+
+const yearInReview = () => {
+  const fps = 30;
+  const beat = 0.5;
+  const rand = mulberry32(2026);
+  const dry = new Bus(YIR_SECONDS + 4);
+  const send = new Bus(YIR_SECONDS + 4);
+  const keys = channel(dry, send, 0.28);
+  const drums = channel(dry, send, 0.1);
+  const fx = channel(dry, send, 0.45);
+  const R = midi("D3");
+  // D - A - Bm - G, semitones from D3.
+  const prog = [
+    [0, 4, 7],
+    [-5, -1, 2],
+    [-3, 0, 4],
+    [-7, -3, 0],
+  ];
+  // Card changes (frames of the composition), each on a beat.
+  const cards = [75, 150, 240, 345, 435, 525, 600].map((f) => f / fps);
+  const summary = 600 / fps;
+  const maqsum = ["dum", "tek", null, "tek", "dum", null, "tek", null];
+
+  for (let bar = 0; bar < 10; bar++) {
+    const t0 = bar * 4 * beat;
+    const chord = prog[bar % 4];
+    const triad = chord.map((o) => noteName(R + o));
+    const tones = chord.map((o) => R + 24 + o);
+    const root = noteName(R - 12 + chord[0]);
+    pad(keys, rand, t0, t0 + 4 * beat, triad, bar === 0 ? 0.2 : 0.26, {
+      attack: 0.06,
+      release: 0.35,
+      tilt: 4,
+    });
+    const motif = [0, 1, 2, 1, 0, 2, 1, 2];
+    for (let e = 0; e < 8; e++) {
+      const t = t0 + e * (beat / 2);
+      const lift = bar >= 2 ? 1 : 0.7;
+      marimba(
+        keys,
+        rand,
+        t,
+        noteName(tones[motif[e]] + (e === 5 ? 12 : 0)),
+        (e % 4 === 0 ? 0.12 : 0.08) * lift,
+        e % 2 ? 0.3 : -0.3,
+      );
+      hat(drums, rand, t, e % 2 ? 0.075 : 0.05, e % 2 ? 0.3 : -0.2);
+      if ([0, 3, 4, 6].includes(e))
+        bass(dry, t, root, beat * 0.42, e === 0 ? 0.15 : 0.11);
+      if (e % 2 === 0 && (bar > 0 || e % 4 === 0))
+        kick(dry, rand, t, e === 0 ? 0.34 : 0.28);
+      if (e === 2 || e === 6) snap(drums, rand, t, 0.2, 0.12);
+      if (bar >= 2) {
+        const stroke = maqsum[e];
+        if (stroke)
+          darbuka(
+            drums,
+            rand,
+            t + 0.125,
+            stroke,
+            stroke === "dum" ? 0.16 : 0.1,
+            stroke === "dum" ? 0 : -0.3,
+          );
+      }
+    }
+  }
+
+  // Opening hit as "2026" lands.
+  lowBoom(dry, rand, 0.01, 0.12);
+  bell(fx, rand, 0.03, noteName(R + 36), 0.035, 0.1);
+
+  // Every card change: a whoosh into the wipe, a bright bell on the beat.
+  cards.forEach((t, k) => {
+    whoosh(fx, rand, t - 0.22, 0.3, 0.05, 1400, 4200, k % 2 ? 0.4 : -0.4, k % 2 ? -0.4 : 0.4);
+    bell(fx, rand, t + 0.01, noteName(R + 24 + [7, 12, 16, 19, 24, 16, 12][k]), 0.03, k % 2 ? 0.2 : -0.2);
+  });
+
+  // Counters tick up: 69 pieces, then 19 sold.
+  for (let t = 156 / fps; t < 194 / fps; t += 0.1)
+    typeClick(fx, rand, t, 0.12, 0.15);
+  for (let t = 441 / fps; t < 475 / fps; t += 0.1)
+    typeClick(fx, rand, t, 0.12, -0.15);
+
+  // Country chips pop in: a rising blip each.
+  for (let k = 0; k < 11; k++)
+    marimba(
+      keys,
+      rand,
+      (262 + k * 3) / fps,
+      noteName(R + 24 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][k]),
+      0.05,
+      k % 2 ? 0.35 : -0.35,
+    );
+
+  // The sold wall fills: a soft sparkle on every other photograph.
+  for (let k = 0; k < 20; k += 2)
+    bell(
+      fx,
+      rand,
+      (443 + k * 2) / fps,
+      noteName(R + 31 + [0, 2, 4, 7, 9][k % 5]),
+      0.018,
+      k % 4 ? 0.3 : -0.3,
+    );
+
+  // Piece of the year: shimmer as the arch opens.
+  [0, 0.12, 0.24, 0.36].forEach((d, k) =>
+    bell(fx, rand, 535 / fps + d, noteName(R + 36 + [0, 4, 7, 12][k]), 0.025, (k - 1.5) * 0.2),
+  );
+
+  // Summary: resolve home to D major and let it ring.
+  const home = [0, 4, 7, 12].map((o) => noteName(R + o));
+  riser(dry, rand, summary - 0.9, 0.9, 0.05);
+  lowBoom(dry, rand, summary, 0.12);
+  kick(dry, rand, summary, 0.4);
+  pad(keys, rand, summary, YIR_SECONDS, home, 0.55, {
+    attack: 0.05,
+    release: 1.6,
+    tilt: 5,
+  });
+  sub(dry, summary, YIR_SECONDS, noteName(R - 12), 0.03);
+  for (let e = 0; e < 8; e++) {
+    const t = summary + e * (beat / 2);
+    hat(drums, rand, t, e % 2 ? 0.06 : 0.04, e % 2 ? 0.3 : -0.2);
+    if (e % 4 === 0) kick(dry, rand, t, 0.26);
+  }
+  home
+    .slice(0, 3)
+    .forEach((n, k) =>
+      marimba(keys, rand, summary + k * 0.02, noteName(midi(n) + 24), 0.13, (k - 1) * 0.3),
+    );
+  bell(fx, rand, summary + 0.01, noteName(R + 36), 0.05, 0.1);
+  bell(fx, rand, summary + 0.5, noteName(R + 31), 0.03, -0.2);
+  [0.75, 1.0, 1.25, 1.5, 2.0, 2.5].forEach((d, k) =>
+    marimba(
+      keys,
+      rand,
+      summary + d,
+      noteName(R + 31 - [0, 3, 7, 12, 7, 12][k]),
+      0.07 - k * 0.008,
+      k % 2 ? 0.3 : -0.3,
+    ),
+  );
+
+  master(
+    dry,
+    send,
+    { t60: 1.3, damping: 0.45, predelay: 0.015, size: 0.8 },
+    0.35,
+    path.join(ROOT, "assets", "audio", "yir-2026-score.wav"),
+    YIR_SECONDS,
+  );
+};
+
+/* ------------------------------------------------------------------ */
 
 const which = process.argv[2] ?? "all";
 fs.mkdirSync(path.join(ROOT, "assets", "audio"), { recursive: true });
@@ -1887,5 +2047,6 @@ if (which === "bf-set" || which === "all") bfSet();
 if (which === "bogo-tonight" || which === "all") bogoTonight();
 if (which === "bogo-pair" || which === "all") bogoPair();
 if (which === "bogo-last-day" || which === "all") bogoLastDay();
+if (which === "yir-2026" || which === "all") yearInReview();
 if (which === "w40" || which === "all") W40_SLUGS.forEach(w40);
 else if (which.startsWith("w40-")) w40(which.slice(4));
