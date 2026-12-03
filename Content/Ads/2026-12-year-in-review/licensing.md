@@ -22,12 +22,16 @@ Photographs are stored unaltered in `Content/Production/assets/products/` and ar
 
 ## Music
 
-A 120 BPM score in D major, generated deterministically:
-- **Instruments:** marimba, bass, kick, finger snaps, hi-hats and a darbuka line on the Maqsum rhythm.
-- **Sync:** an accent on every card change and ticks under the counting numbers.
-- **Ending:** a resolution to D major on the summary card.
+A 120 BPM jazz-house track in D major, generated deterministically:
+- **Instruments:** an FM electric piano, a plucked bass, a house kick, claps, hi-hats and a shaker, an oud (plucked-string synthesis) and the surface crackle of a record.
+- **Arrangement:** the intro plays as if from a record, muffled until the first card change. The oud hook enters with the countries card. The band drops out under the piece of the year, over a hijaz-coloured run, and the summary lands home on D.
+- **Sync:** an accent on every card change, typing under the web address and ticks under the counting numbers.
 
 Every sound is synthesised; **no samples, loops, sample libraries, AI music services or recordings were used**. The master is `yir-2026-score.wav` in `Content/Production/assets/audio/` (48 kHz, 24-bit, −14 LUFS, true peak at or below −1.2 dBTP).
+
+## The copy without music
+
+`formanova-2026-in-review-36s-no-music.mp4` is the same picture over a silent track, for adding a sound from Instagram's own audio library when posting. A sound added that way is used under Instagram's music terms and stays on Instagram; it is not part of any file here. A Reel that uses a library song generally can't be boosted or run as an ad, so paid use should take the version with the original track.
 
 ## Typefaces
 

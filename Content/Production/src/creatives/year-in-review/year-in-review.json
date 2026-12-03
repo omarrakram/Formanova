@@ -1,5 +1,16 @@
 {
   "id": "YearInReview2026",
+  "timeline": {
+    "intro": 0,
+    "web": 120,
+    "pieces": 240,
+    "countries": 360,
+    "categories": 510,
+    "sold": 660,
+    "jewel": 780,
+    "summary": 900,
+    "end": 1080
+  },
   "stats": {
     "pieces": 283,
     "sold": 231,

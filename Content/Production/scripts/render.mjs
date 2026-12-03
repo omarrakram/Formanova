@@ -11,6 +11,8 @@
  *      320 kb/s and trims the container to the film's exact length: 15.000 s
  *      (450 frames) for the ads, `seconds` where a creative sets it.
  *      The video stream is copied, never re-encoded.
+ *   3. Where a creative sets `noMusicOutput`, the same picture is also muxed
+ *      over a silent AAC track, for adding a sound in Instagram when posting.
  *
  * Remotion normally downloads its own headless Chrome. Where that is not
  * possible (offline or locked-down machines), point it at a local build:
@@ -34,14 +36,22 @@ const YEAR_IN_REVIEW = path.join(ADS, "2026-12-year-in-review");
 const CREATIVES = [
   {
     id: "YearInReview2026",
-    title: "Formanova - 2026 in review (24s, English)",
-    seconds: 24,
+    title: "Formanova - 2026 in review (36s, English)",
+    seconds: 36,
     score: path.join(ROOT, "assets", "audio", "yir-2026-score.wav"),
     output: path.join(
       YEAR_IN_REVIEW,
       "creative-01-2026-in-review",
       "final",
-      "formanova-2026-in-review-24s.mp4",
+      "formanova-2026-in-review-36s.mp4",
+    ),
+    // Same picture over a silent track, for adding a sound from Instagram's
+    // own audio library when posting.
+    noMusicOutput: path.join(
+      YEAR_IN_REVIEW,
+      "creative-01-2026-in-review",
+      "final",
+      "formanova-2026-in-review-36s-no-music.mp4",
     ),
   },
   {
@@ -165,7 +175,8 @@ for (const creative of CREATIVES) {
     `formanova-${creative.id}-picture.mp4`,
   );
 
-  console.log(`\n[1/2] Rendering ${creative.id} picture`);
+  const steps = creative.noMusicOutput ? 3 : 2;
+  console.log(`\n[1/${steps}] Rendering ${creative.id} picture`);
   const renderArgs = [
     "remotion",
     "render",
@@ -183,7 +194,7 @@ for (const creative of CREATIVES) {
   run(renderArgs);
 
   console.log(
-    `[2/2] Muxing score -> ${path.relative(process.cwd(), creative.output)}`,
+    `[2/${steps}] Muxing score -> ${path.relative(process.cwd(), creative.output)}`,
   );
   run([
     "remotion",
@@ -220,5 +231,47 @@ for (const creative of CREATIVES) {
     "artist=Formanova",
     creative.output,
   ]);
+  if (creative.noMusicOutput) {
+    console.log(
+      `[3/${steps}] Muxing silent track -> ${path.relative(process.cwd(), creative.noMusicOutput)}`,
+    );
+    run([
+      "remotion",
+      "ffmpeg",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-y",
+      "-i",
+      picture,
+      "-f",
+      "lavfi",
+      "-i",
+      "anullsrc=r=48000:cl=stereo",
+      "-map",
+      "0:v:0",
+      "-map",
+      "1:a:0",
+      "-c:v",
+      "copy",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ar",
+      "48000",
+      "-ac",
+      "2",
+      "-t",
+      String(creative.seconds ?? 15),
+      "-movflags",
+      "+faststart",
+      "-metadata",
+      `title=${creative.title} - no music`,
+      "-metadata",
+      "artist=Formanova",
+      creative.noMusicOutput,
+    ]);
+  }
   fs.rmSync(picture, { force: true });
 }

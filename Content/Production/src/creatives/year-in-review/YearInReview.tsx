@@ -17,43 +17,34 @@ import { getImage } from "../../lib/products";
 import data from "./year-in-review.json";
 
 /**
- * "Formanova 2026 in review": a 24-second year-in-review Reel in the bold,
- * card-by-card style of streaming-app year recaps, drawn in Formanova's own
- * palette and antique motifs (scalloped plates, rosettes, arches). Every
- * number comes from year-in-review.json; how each was counted is recorded in
- * src/data/campaigns/2026-12-year-in-review.json. Cards change on the beat
- * of the original 120 BPM score.
+ * "Formanova 2026 in review": a 36-second year-in-review Reel in the bold,
+ * card-by-card style of streaming-app year recaps, set entirely in the
+ * Formanova palette (brand guidelines, section 3) with antique motifs
+ * (scalloped plates, rosettes, arches). Every number comes from
+ * year-in-review.json; how each was counted is recorded in
+ * src/data/campaigns/2026-12-year-in-review.json. The card timeline is
+ * shared with the score (scripts/synth-score.mjs), so every card change
+ * lands on a beat of the original 120 BPM music, and each card holds for
+ * 4 to 6 seconds so its header can be read.
  */
 
-export const YEAR_IN_REVIEW_FRAMES = 720;
-
-type Piece = { id: string; image: number };
-
+/** Brand palette only (Content/Brand/brand-guidelines.md, section 3). */
 const C = {
-  cobalt: "#1C3B8F",
-  cobaltDeep: "#132A6B",
-  oxblood: "#5B1626",
-  emerald: "#0E4D3B",
-  gold: COLORS.gold,
-  goldSoft: COLORS.goldSoft,
-  goldDeep: COLORS.goldDeep,
-  cream: COLORS.ivoryText,
   ink: COLORS.ink,
   espresso: COLORS.espresso,
+  walnut: COLORS.walnut,
+  copper: COLORS.copper,
+  gold: COLORS.gold,
+  antique: COLORS.goldDeep,
+  cream: COLORS.cream,
+  parchment: COLORS.parchment,
+  peach: COLORS.peach,
 };
 
-/** Card start frames; every boundary falls on a beat (15 frames at 120 BPM). */
-const S = {
-  intro: 0,
-  web: 75,
-  pieces: 150,
-  countries: 240,
-  categories: 345,
-  sold: 435,
-  jewel: 525,
-  summary: 600,
-  end: 720,
-};
+const S = data.timeline;
+export const YEAR_IN_REVIEW_FRAMES = S.end;
+
+type Piece = { id: string; image: number };
 
 const FPS = 30;
 const BEAT = 15;
@@ -64,6 +55,10 @@ const photo = (p: Piece) => staticFile(getImage(p.id, p.image).file);
 
 /** 1 on every beat, decaying before the next: drives small "pumps". */
 const beatPulse = (frame: number) => Math.exp(-((frame % BEAT) / BEAT) * 5);
+
+/** A slow, continuous swell so a held card never sits perfectly still. */
+const breathe = (frame: number, start: number) =>
+  1 + 0.012 * Math.sin(((frame - start) / FPS) * Math.PI * 0.9);
 
 const pop = (frame: number, at: number, damping = 11) =>
   spring({
@@ -325,11 +320,12 @@ const count = (frame: number, from: number, until: number, to: number) =>
 /* Cards                                                                */
 /* ------------------------------------------------------------------ */
 
+/** 1 · Espresso ground, cream numerals with a gold offset. */
 const Intro: React.FC = () => {
   const f = useCurrentFrame();
   const digits = ["2", "0", "2", "6"];
   return (
-    <Card start={S.intro} next={S.web} bg={C.cobalt} origin={[540, 960]}>
+    <Card start={S.intro} next={S.web} bg={C.espresso} origin={[540, 960]}>
       <Shape
         kind="plate"
         x={540}
@@ -339,7 +335,7 @@ const Intro: React.FC = () => {
         scale={0.6 + 0.4 * pop(f, 0, 14) + 0.02 * beatPulse(f)}
         stroke={C.gold}
         strokeWidth={6}
-        opacity={0.55}
+        opacity={0.5}
       />
       <Shape
         kind="rosette"
@@ -347,8 +343,8 @@ const Intro: React.FC = () => {
         y={340}
         size={240}
         rotate={-f * 1.2}
-        fill={C.cream}
-        opacity={0.12}
+        fill={C.copper}
+        opacity={0.22}
       />
       <Shape
         kind="rosette"
@@ -370,8 +366,8 @@ const Intro: React.FC = () => {
           })}
           w={280}
           h={700}
-          color={C.cream}
-          opacity={0.08}
+          color={C.walnut}
+          opacity={0.45}
         />
       ))}
       <Label y={300} color={C.gold} show={progress(f, 2, 14, EASE_OUT)}>
@@ -394,6 +390,7 @@ const Intro: React.FC = () => {
           display: "flex",
           justifyContent: "center",
           gap: 4,
+          transform: `scale(${breathe(f, S.intro)})`,
         }}
       >
         {digits.map((d, k) => {
@@ -431,6 +428,7 @@ const Intro: React.FC = () => {
   );
 };
 
+/** 2 · Walnut ground, the storefront's button colour. */
 const Website: React.FC = () => {
   const f = useCurrentFrame();
   const url = "formanovavintage.com";
@@ -443,7 +441,7 @@ const Website: React.FC = () => {
   const click = progress(f, S.web + 52, S.web + 66, EASE_OUT);
   const caret = Math.floor(f / 8) % 2 === 0 || typed < url.length;
   return (
-    <Card start={S.web} next={S.pieces} bg={C.oxblood} origin={[900, 360]}>
+    <Card start={S.web} next={S.pieces} bg={C.walnut} origin={[900, 360]}>
       <Arch
         x={-120}
         y={560}
@@ -468,8 +466,8 @@ const Website: React.FC = () => {
         y={1500}
         size={520}
         rotate={f * 0.8}
-        fill={C.gold}
-        opacity={0.08}
+        fill={C.copper}
+        opacity={0.18}
       />
       <Label
         y={300}
@@ -483,7 +481,7 @@ const Website: React.FC = () => {
         size={230}
         color={C.cream}
         shadow={C.gold}
-        scale={pop(f, S.web + 8, 10)}
+        scale={pop(f, S.web + 8, 10) * breathe(f, S.web)}
       >
         2026
       </Num>
@@ -518,7 +516,7 @@ const Website: React.FC = () => {
             width: 34,
             height: 34,
             borderRadius: 17,
-            background: C.gold,
+            background: C.copper,
             flex: "none",
           }}
         />
@@ -532,7 +530,7 @@ const Website: React.FC = () => {
           }}
         >
           {url.slice(0, typed)}
-          <span style={{ opacity: caret ? 1 : 0, color: C.oxblood }}>|</span>
+          <span style={{ opacity: caret ? 1 : 0, color: C.walnut }}>|</span>
         </div>
       </div>
       <div
@@ -560,6 +558,7 @@ const Website: React.FC = () => {
   );
 };
 
+/** 3 · Cream ground (the storefront surface), walnut type. */
 const Pieces: React.FC = () => {
   const f = useCurrentFrame();
   const n = count(f, S.pieces + 6, S.pieces + 44, stats.pieces);
@@ -567,7 +566,7 @@ const Pieces: React.FC = () => {
   const tiles = [...data.marquee, ...data.marquee] as Piece[];
   const T = 190;
   const gap = 16;
-  const x0 = 110 - (f - S.pieces) * 5;
+  const x0 = 110 - (f - S.pieces) * 4;
   return (
     <Card start={S.pieces} next={S.countries} bg={C.cream} origin={[180, 1500]}>
       <Shape
@@ -576,9 +575,9 @@ const Pieces: React.FC = () => {
         y={650}
         size={760}
         rotate={-f * 0.4}
-        stroke={C.cobalt}
+        stroke={C.antique}
         strokeWidth={5}
-        opacity={0.14}
+        opacity={0.4}
       />
       <Shape
         kind="rosette"
@@ -586,12 +585,12 @@ const Pieces: React.FC = () => {
         y={330}
         size={160}
         rotate={f * 1.4}
-        fill={C.oxblood}
-        opacity={0.12}
+        fill={C.copper}
+        opacity={0.3}
       />
       <Label
         y={300}
-        color={C.oxblood}
+        color={C.walnut}
         show={progress(f, S.pieces + 6, S.pieces + 16, EASE_OUT)}
       >
         IN OUR FIRST YEAR
@@ -599,10 +598,11 @@ const Pieces: React.FC = () => {
       <Num
         y={390}
         size={380}
-        color={C.cobalt}
-        shadow={C.goldSoft}
+        color={C.walnut}
+        shadow={C.gold}
         scale={
-          1 + 0.06 * done * (1 - progress(f, S.pieces + 45, S.pieces + 60))
+          (1 + 0.06 * done * (1 - progress(f, S.pieces + 45, S.pieces + 60))) *
+          breathe(f, S.pieces)
         }
       >
         {n}
@@ -610,7 +610,7 @@ const Pieces: React.FC = () => {
       <Line
         y={790}
         size={104}
-        color={C.cobalt}
+        color={C.walnut}
         show={progress(f, S.pieces + 14, S.pieces + 28, EASE_OUT)}
       >
         pieces listed
@@ -618,7 +618,7 @@ const Pieces: React.FC = () => {
       <Line
         y={925}
         size={54}
-        color={C.oxblood}
+        color={C.espresso}
         show={progress(f, S.pieces + 20, S.pieces + 34, EASE_OUT)}
         font="body"
       >
@@ -635,6 +635,8 @@ const Pieces: React.FC = () => {
             height: T,
             borderRadius: 22,
             overflow: "hidden",
+            border: `3px solid ${C.gold}`,
+            boxSizing: "border-box",
             boxShadow: "0 10px 24px rgba(23,11,2,0.18)",
             transform: `rotate(${(seeded(k + 7) - 0.5) * 6}deg)`,
           }}
@@ -649,6 +651,7 @@ const Pieces: React.FC = () => {
   );
 };
 
+/** 4 · Ink ground, wordmark-gold numerals. */
 const Countries: React.FC = () => {
   const f = useCurrentFrame();
   const big = pop(f, S.countries + 6, 8);
@@ -657,7 +660,7 @@ const Countries: React.FC = () => {
     <Card
       start={S.countries}
       next={S.categories}
-      bg={C.emerald}
+      bg={C.ink}
       origin={[540, 1800]}
     >
       <Shape
@@ -666,8 +669,8 @@ const Countries: React.FC = () => {
         y={330}
         size={260}
         rotate={f * 1.0}
-        fill={C.gold}
-        opacity={0.14}
+        fill={C.copper}
+        opacity={0.2}
       />
       <Shape
         kind="rosette"
@@ -675,8 +678,8 @@ const Countries: React.FC = () => {
         y={1120}
         size={300}
         rotate={-f * 0.9}
-        fill={C.gold}
-        opacity={0.12}
+        fill={C.walnut}
+        opacity={0.6}
       />
       <Shape
         kind="plate"
@@ -684,13 +687,13 @@ const Countries: React.FC = () => {
         y={560}
         size={620}
         rotate={f * 0.6}
-        stroke={C.cream}
+        stroke={C.antique}
         strokeWidth={4}
-        opacity={0.16}
+        opacity={0.45}
       />
       <Label
         y={300}
-        color={C.gold}
+        color={C.parchment}
         show={progress(f, S.countries + 4, S.countries + 14, EASE_OUT)}
       >
         PIECES FROM
@@ -698,9 +701,9 @@ const Countries: React.FC = () => {
       <Num
         y={345}
         size={380}
-        color={C.cream}
-        shadow={C.gold}
-        scale={0.4 + 0.6 * big}
+        color={C.gold}
+        shadow={C.walnut}
+        scale={(0.4 + 0.6 * big) * breathe(f, S.countries)}
       >
         {stats.countries}
       </Num>
@@ -733,9 +736,9 @@ const Countries: React.FC = () => {
                 fontFamily: FONTS.body,
                 fontWeight: 600,
                 fontSize: 34,
-                color: k === 0 ? C.emerald : C.cream,
-                background: k === 0 ? C.gold : "rgba(246,238,227,0.08)",
-                border: `2px solid ${C.gold}`,
+                color: k === 0 ? C.ink : C.cream,
+                background: k === 0 ? C.gold : "rgba(93,43,9,0.55)",
+                border: `2px solid ${C.antique}`,
                 borderRadius: 30,
                 padding: "4px 22px 6px",
                 transform: `scale(${s})`,
@@ -770,7 +773,7 @@ const Countries: React.FC = () => {
             height: 88,
             borderRadius: 44,
             overflow: "hidden",
-            border: `3px solid ${C.emerald}`,
+            border: `3px solid ${C.walnut}`,
             flex: "none",
           }}
         >
@@ -784,7 +787,7 @@ const Countries: React.FC = () => {
             fontFamily: FONTS.display,
             fontWeight: 700,
             fontSize: 50,
-            color: C.emerald,
+            color: C.ink,
           }}
         >
           #1 {stats.topCountry.name}
@@ -800,20 +803,21 @@ const Countries: React.FC = () => {
   );
 };
 
+/** 5 · Peach ground, walnut and espresso type. */
 const Categories: React.FC = () => {
   const f = useCurrentFrame();
   const rows = stats.topCategories;
   return (
-    <Card start={S.categories} next={S.sold} bg={C.gold} origin={[960, 300]}>
+    <Card start={S.categories} next={S.sold} bg={C.peach} origin={[960, 300]}>
       <Shape
         kind="plate"
         x={40}
         y={1470}
         size={640}
         rotate={f * 0.7}
-        stroke={C.cobalt}
+        stroke={C.walnut}
         strokeWidth={8}
-        opacity={0.3}
+        opacity={0.25}
       />
       <Shape
         kind="plate"
@@ -821,9 +825,9 @@ const Categories: React.FC = () => {
         y={260}
         size={300}
         rotate={-f * 0.9}
-        stroke={C.cobalt}
+        stroke={C.antique}
         strokeWidth={6}
-        opacity={0.25}
+        opacity={0.5}
       />
       <Shape
         kind="rosette"
@@ -831,12 +835,12 @@ const Categories: React.FC = () => {
         y={1180}
         size={180}
         rotate={f * 1.2}
-        fill={C.oxblood}
-        opacity={0.14}
+        fill={C.copper}
+        opacity={0.35}
       />
       <Label
         y={300}
-        color={C.oxblood}
+        color={C.walnut}
         show={progress(f, S.categories + 4, S.categories + 14, EASE_OUT)}
       >
         TOP CATEGORIES
@@ -845,7 +849,7 @@ const Categories: React.FC = () => {
         const s = pop(f, S.categories + 8 + k * 12, 12);
         const first = k === 0;
         const top = first ? 400 : 700 + (k - 1) * 175;
-        const color = first ? C.oxblood : C.cobalt;
+        const color = first ? C.walnut : C.espresso;
         return (
           <div
             key={r.name}
@@ -867,7 +871,7 @@ const Categories: React.FC = () => {
                 fontWeight: 900,
                 fontSize: first ? 190 : 130,
                 lineHeight: 1,
-                color,
+                color: C.walnut,
                 width: first ? 130 : 110,
                 textAlign: "center",
                 flex: "none",
@@ -908,7 +912,7 @@ const Categories: React.FC = () => {
                   height: 230,
                   borderRadius: 115,
                   overflow: "hidden",
-                  border: `6px solid ${C.oxblood}`,
+                  border: `6px solid ${C.walnut}`,
                   flex: "none",
                   transform: `scale(${1 + 0.03 * beatPulse(f)})`,
                 }}
@@ -925,14 +929,14 @@ const Categories: React.FC = () => {
       <Line
         y={1080}
         size={52}
-        color={C.oxblood}
+        color={C.walnut}
         show={progress(f, S.categories + 44, S.categories + 58, EASE_OUT)}
       >
         Favourite style: {stats.topStyle.name}
       </Line>
       <Label
         y={1160}
-        color={C.oxblood}
+        color={C.espresso}
         size={30}
         spacing="0.24em"
         show={progress(f, S.categories + 50, S.categories + 62, EASE_OUT)}
@@ -943,6 +947,7 @@ const Categories: React.FC = () => {
   );
 };
 
+/** 6 · Copper ground (the brand's sparing accent), ink type. */
 const Sold: React.FC = () => {
   const f = useCurrentFrame();
   const tiles = data.sold as Piece[];
@@ -955,16 +960,16 @@ const Sold: React.FC = () => {
   const more = stats.sold - tiles.length;
   const drift = progress(f, S.sold, S.jewel + 12, EASE_IN_OUT);
   return (
-    <Card start={S.sold} next={S.jewel} bg={C.cobaltDeep} origin={[540, 960]}>
+    <Card start={S.sold} next={S.jewel} bg={C.copper} origin={[540, 960]}>
       <Shape
         kind="plate"
         x={540}
         y={930}
         size={1000}
         rotate={f * 0.6}
-        stroke={C.gold}
+        stroke={C.walnut}
         strokeWidth={5}
-        opacity={0.18}
+        opacity={0.3}
       />
       <Shape
         kind="rosette"
@@ -973,11 +978,11 @@ const Sold: React.FC = () => {
         size={180}
         rotate={-f * 1.3}
         fill={C.gold}
-        opacity={0.14}
+        opacity={0.4}
       />
       <Label
         y={290}
-        color={C.gold}
+        color={C.ink}
         show={progress(f, S.sold + 4, S.sold + 14, EASE_OUT)}
       >
         FOUND NEW HOMES
@@ -1000,8 +1005,8 @@ const Sold: React.FC = () => {
             fontWeight: 900,
             fontSize: 200,
             lineHeight: 1,
-            color: C.cream,
-            textShadow: `8px 8px 0 ${C.gold}`,
+            color: C.ink,
+            textShadow: `8px 8px 0 ${C.cream}`,
           }}
         >
           {n}
@@ -1013,7 +1018,7 @@ const Sold: React.FC = () => {
             fontWeight: 600,
             fontSize: 58,
             lineHeight: 1.1,
-            color: C.cream,
+            color: C.ink,
             opacity: progress(f, S.sold + 10, S.sold + 24, EASE_OUT),
           }}
         >
@@ -1025,7 +1030,7 @@ const Sold: React.FC = () => {
       <Line
         y={548}
         size={44}
-        color={C.gold}
+        color={C.espresso}
         show={progress(f, S.sold + 40, S.sold + 54, EASE_OUT)}
         font="body"
       >
@@ -1046,9 +1051,11 @@ const Sold: React.FC = () => {
           height: T,
           borderRadius: 18,
           overflow: "hidden",
+          border: `3px solid ${C.cream}`,
+          boxSizing: "border-box",
           transform: `rotate(${rot}deg) scale(${s * (1 + 0.025 * drift)})`,
           opacity: Math.min(1, s * 1.6),
-          boxShadow: "0 8px 20px rgba(0,0,0,0.35)",
+          boxShadow: "0 8px 20px rgba(23,11,2,0.35)",
         };
         if (k < tiles.length) {
           return (
@@ -1065,12 +1072,13 @@ const Sold: React.FC = () => {
             key={k}
             style={{
               ...style,
-              background: C.gold,
+              background: C.ink,
+              border: `3px solid ${C.gold}`,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              color: C.cobaltDeep,
+              color: C.gold,
             }}
           >
             <div
@@ -1100,6 +1108,7 @@ const Sold: React.FC = () => {
   );
 };
 
+/** 7 · Espresso ground, the jardinière in a gold arch. */
 const Jewel: React.FC = () => {
   const f = useCurrentFrame();
   const reveal = progress(f, S.jewel + 6, S.jewel + 24, EASE_OUT);
@@ -1119,9 +1128,9 @@ const Jewel: React.FC = () => {
         y={780}
         size={900}
         rotate={f * 0.3}
-        stroke={C.goldDeep}
+        stroke={C.antique}
         strokeWidth={4}
-        opacity={0.35}
+        opacity={0.45}
       />
       <Label
         y={290}
@@ -1194,7 +1203,7 @@ const Jewel: React.FC = () => {
         y={1172}
         size={28}
         spacing="0.22em"
-        color={C.goldSoft}
+        color={C.gold}
         show={progress(f, S.jewel + 28, S.jewel + 40, EASE_OUT)}
       >
         24K GOLD-PLATED · STAMPED
@@ -1203,39 +1212,40 @@ const Jewel: React.FC = () => {
   );
 };
 
+/** 8 · Ink ground, so the gold wordmark sits on dark as the guidelines ask. */
 const Summary: React.FC = () => {
   const f = useCurrentFrame();
   const tiles = [
-    { big: `${stats.pieces}`, label: "pieces", bg: C.cream, fg: C.cobalt },
+    { big: `${stats.pieces}`, label: "pieces", bg: C.cream, fg: C.walnut },
     {
       big: `${stats.countries}`,
       label: "countries",
-      bg: C.emerald,
+      bg: C.walnut,
       fg: C.cream,
     },
     {
       big: `${stats.sold}`,
       label: "found new homes",
-      bg: C.oxblood,
-      fg: C.gold,
+      bg: C.gold,
+      fg: C.ink,
     },
     {
       big: "#1",
       label: stats.topCategories[0].name.toLowerCase(),
-      bg: C.gold,
-      fg: C.oxblood,
+      bg: C.peach,
+      fg: C.walnut,
     },
   ];
   return (
-    <Card start={S.summary} next={S.end} bg={C.espresso} origin={[540, 1200]}>
+    <Card start={S.summary} next={S.end} bg={C.ink} origin={[540, 1200]}>
       <Shape
         kind="rosette"
         x={110}
         y={320}
         size={190}
         rotate={f * 1.0}
-        fill={C.gold}
-        opacity={0.12}
+        fill={C.copper}
+        opacity={0.22}
       />
       <Shape
         kind="rosette"
@@ -1244,7 +1254,7 @@ const Summary: React.FC = () => {
         size={210}
         rotate={-f * 1.0}
         fill={C.gold}
-        opacity={0.12}
+        opacity={0.14}
       />
       <div
         style={{
@@ -1276,6 +1286,7 @@ const Summary: React.FC = () => {
           display: "flex",
           flexWrap: "wrap",
           gap: 24,
+          transform: `scale(${breathe(f, S.summary)})`,
         }}
       >
         {tiles.map((t, k) => {

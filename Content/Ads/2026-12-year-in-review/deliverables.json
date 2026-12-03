@@ -4,7 +4,7 @@
     {
       "id": "creative-01-2026-in-review",
       "title": "2026 in review (English, organic Reel)",
-      "file": "creative-01-2026-in-review/final/formanova-2026-in-review-24s.mp4",
+      "file": "creative-01-2026-in-review/final/formanova-2026-in-review-36s.mp4",
       "spec": {
         "container": "mp4",
         "videoCodec": "h264",
@@ -13,8 +13,28 @@
         "width": 1080,
         "height": 1920,
         "frameRate": "30/1",
-        "frames": 720,
-        "durationSeconds": 24.0,
+        "frames": 1080,
+        "durationSeconds": 36.0,
+        "audioCodec": "aac",
+        "audioSampleRate": 48000,
+        "audioChannels": 2,
+        "maxSizeMB": 50
+      }
+    },
+    {
+      "id": "creative-01-2026-in-review-no-music",
+      "title": "2026 in review (English, organic Reel, silent track for a sound added in Instagram)",
+      "file": "creative-01-2026-in-review/final/formanova-2026-in-review-36s-no-music.mp4",
+      "spec": {
+        "container": "mp4",
+        "videoCodec": "h264",
+        "pixelFormat": "yuv420p",
+        "colorSpace": "bt709",
+        "width": 1080,
+        "height": 1920,
+        "frameRate": "30/1",
+        "frames": 1080,
+        "durationSeconds": 36.0,
         "audioCodec": "aac",
         "audioSampleRate": 48000,
         "audioChannels": 2,

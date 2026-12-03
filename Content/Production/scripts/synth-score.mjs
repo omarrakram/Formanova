@@ -12,7 +12,7 @@
  * Musical cues are driven by the creative timelines in src/creatives/*, so
  * accents land exactly on picture cuts.
  *
- * Usage: node scripts/synth-score.mjs [heritage|product|bf-ladder|bf-set|all]
+ * Usage: node scripts/synth-score.mjs [heritage|product|bf-ladder|bf-set|yir-2026|w40|all]
  */
 
 import fs from "node:fs";
@@ -1877,162 +1877,517 @@ const W40_SLUGS = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* 2026 in review (24 s, D major, 120 BPM): an upbeat pop groove with a  */
-/* darbuka layer; accents land on every card change of the Reel.        */
+/* 2026 in review: "The Year in Pieces" (D major, 120 BPM, jazz house)  */
 /* ------------------------------------------------------------------ */
 
-const YIR_SECONDS = 24;
+/**
+ * Tine electric piano from two-operator FM pairs: a 1:1 pair for the warm
+ * body and a 1:14 pair for the bell-like tine, which fades within a few
+ * milliseconds. Brightness follows velocity; a stereo tremolo (shared clock,
+ * so chords move together) gives the classic suitcase-piano sway.
+ */
+const ePiano = (bus, t, note, vel, gate, level) => {
+  const f0 = freq(note);
+  const n = Math.round((gate + 0.14) * SR);
+  const i0 = Math.round(t * SR);
+  const w = (TAU * f0) / SR;
+  const tau = 1.7 * Math.pow(262 / f0, 0.45);
+  let p = 0;
+  for (let i = 0; i < n; i++) {
+    const tt = i / SR;
+    p += w;
+    const iBody = vel * (1.05 * Math.exp(-tt / 0.3) + 0.6);
+    const iTine = vel * 2 * Math.exp(-tt / 0.02);
+    const body = Math.sin(p + iBody * Math.sin(p));
+    const tine = Math.sin(p + iTine * Math.sin(14 * p)) * Math.exp(-tt / 0.35);
+    const env =
+      (1 - Math.exp(-tt / 0.0015)) *
+      Math.exp(-tt / tau) *
+      (tt < gate ? 1 : Math.max(0, 1 - (tt - gate) / 0.14));
+    const v = (0.75 * body + 0.35 * tine) * env * level * (0.55 + 0.45 * vel);
+    const trem = 0.2 * Math.sin(TAU * 4.2 * (t + tt));
+    bus.add(i0 + i, v * (0.72 + trem), v * (0.72 - trem));
+  }
+};
+
+/** Deep house kick: a sine body with a fast pitch drop and a beater click. */
+const houseKick = (bus, rand, t, level) => {
+  const i0 = Math.round(t * SR);
+  const n = Math.round(0.62 * SR);
+  let phase = 0;
+  for (let i = 0; i < n; i++) {
+    const tt = i / SR;
+    const f = 54 + 92 * Math.exp(-tt / 0.034) + 120 * Math.exp(-tt / 0.004);
+    phase += (TAU * f) / SR;
+    const env =
+      (1 - Math.exp(-tt / 0.0008)) *
+      Math.exp(-tt / 0.16) *
+      Math.min(1, (n - i) / (0.02 * SR));
+    const v = Math.tanh(Math.sin(phase) * 1.7) * env * level;
+    bus.add(i0 + i, v, v);
+  }
+  const svf = new SVF();
+  for (let i = 0; i < SR * 0.012; i++) {
+    const v =
+      svf.process(rand() * 2 - 1, 4200, 0.9).band *
+      level *
+      0.55 *
+      Math.exp(-i / (SR * 0.0025));
+    bus.add(i0 + i, v, v);
+  }
+};
+
+/**
+ * Plucked deep-house bass: six harmonics whose upper partials fade faster
+ * than the fundamental, so each note speaks clearly and then rounds off.
+ */
+const pluckBass = (bus, t, note, seconds, level) => {
+  const f0 = freq(note);
+  const i0 = Math.round(t * SR);
+  const n = Math.round((seconds + 0.06) * SR);
+  const amps = [1, 0.55, 0.32, 0.2, 0.12, 0.07];
+  let phase = 0;
+  for (let i = 0; i < n; i++) {
+    const tt = i / SR;
+    phase += (TAU * f0) / SR;
+    let v = 0;
+    for (let h = 1; h <= amps.length; h++)
+      v += amps[h - 1] * Math.sin(h * phase) * Math.exp(-tt * h * 3.2);
+    const env =
+      (1 - Math.exp(-tt / 0.004)) *
+      (tt < seconds ? 1 : Math.max(0, 1 - (tt - seconds) / 0.06));
+    const out = Math.tanh(1.3 * v) * env * level;
+    bus.add(i0 + i, out, out);
+  }
+};
+
+/** Off-beat open hi-hat. */
+const openHat = (bus, rand, t, level, pan = 0.2) => {
+  const svf = new SVF();
+  const i0 = Math.round(t * SR);
+  const n = Math.round(0.2 * SR);
+  const [gl, gr] = panGains(pan);
+  for (let i = 0; i < n; i++) {
+    const tt = i / SR;
+    const env =
+      (1 - Math.exp(-tt / 0.002)) *
+      Math.exp(-tt / 0.065) *
+      Math.min(1, (n - i) / (0.02 * SR));
+    const v = svf.process(rand() * 2 - 1, 7600, 0.55).high * env * level;
+    bus.add(i0 + i, v * gl, v * gr);
+  }
+};
+
+/** Shaker: soft-attack band-passed noise on the sixteenths. */
+const shaker = (bus, rand, t, level, pan = -0.3) => {
+  const svf = new SVF();
+  const i0 = Math.round(t * SR);
+  const [gl, gr] = panGains(pan);
+  for (let i = 0; i < SR * 0.07; i++) {
+    const tt = i / SR;
+    const env = Math.min(1, tt / 0.006) * Math.exp(-tt / 0.022);
+    const v = svf.process(rand() * 2 - 1, 6300, 0.8).band * env * level;
+    bus.add(i0 + i, v * gl, v * gr);
+  }
+};
+
+/**
+ * Oud: a plucked string by Karplus-Strong synthesis (a delay line one period
+ * long, fed back through a two-point average), with a darkened excitation for
+ * the round tone of a gut string and a short plectrum (risha) click.
+ */
+const oud = (bus, rand, t, note, level, pan = 0, ring = 1.5) => {
+  const f0 = freq(note);
+  const n = Math.round(ring * SR);
+  const y = new Float32Array(n);
+  const D = SR / f0 - 0.5;
+  const period = Math.round(SR / f0);
+  const g = Math.pow(10, -3 / (1.1 * f0));
+  const excite = new Float32Array(period);
+  let lp = 0;
+  for (let i = 0; i < period; i++) {
+    lp += 0.6 * (rand() * 2 - 1 - lp);
+    excite[i] = lp;
+  }
+  const at = (x) => {
+    if (x < 0) return 0;
+    const j = Math.floor(x);
+    const a = x - j;
+    return y[j] * (1 - a) + y[j + 1] * a;
+  };
+  for (let i = 0; i < n; i++) {
+    const fed = 0.5 * (at(i - D) + at(i - D - 1));
+    y[i] = (i < period ? excite[i] : 0) + g * fed;
+  }
+  const [gl, gr] = panGains(pan);
+  const i0 = Math.round(t * SR);
+  const fade = Math.round(0.06 * SR);
+  for (let i = 0; i < n; i++) {
+    const v = y[i] * level * Math.min(1, (n - i) / fade);
+    bus.add(i0 + i, v * gl, v * gr);
+  }
+  const svf = new SVF();
+  for (let i = 0; i < SR * 0.006; i++) {
+    const v =
+      svf.process(rand() * 2 - 1, 2600, 0.7).band *
+      level *
+      0.5 *
+      Math.exp(-i / (SR * 0.0012));
+    bus.add(i0 + i, v * gl, v * gr);
+  }
+};
+
+/** Record surface: a quiet hiss and Poisson-timed crackle between t0 and t1. */
+const vinyl = (bus, rand, t0, t1, level) => {
+  const i0 = Math.round(t0 * SR);
+  const n = Math.round((t1 - t0) * SR);
+  const hl = new SVF();
+  const hr = new SVF();
+  for (let i = 0; i < n; i++) {
+    const l = hl.process(rand() * 2 - 1, 3400, 1.2).band;
+    const r = hr.process(rand() * 2 - 1, 3400, 1.2).band;
+    bus.add(i0 + i, l * level * 0.06, r * level * 0.06);
+  }
+  let t = t0;
+  for (;;) {
+    t += -Math.log(1 - rand()) / 10;
+    if (t >= t1) break;
+    const big = rand() < 0.06;
+    const amp = level * (big ? 1.6 : 0.4 + 0.6 * rand());
+    const fc = 1300 + rand() * 4500;
+    const [gl, gr] = panGains((rand() - 0.5) * 0.9);
+    const svf = new SVF();
+    const j0 = Math.round(t * SR);
+    for (let i = 0; i < SR * 0.005; i++) {
+      const x = i < 2 ? rand() * 2 - 1 : 0;
+      const v =
+        svf.process(x, fc, 0.45).band *
+        amp *
+        Math.exp(-i / (SR * (big ? 0.0016 : 0.0009)));
+      bus.add(j0 + i, v * gl, v * gr);
+    }
+  }
+};
+
+/** The stylus landing in the groove: a soft thud and a brush of surface. */
+const needleDrop = (bus, rand, t, level) => {
+  const i0 = Math.round(t * SR);
+  const svf = new SVF();
+  let phase = 0;
+  for (let i = 0; i < SR * 0.3; i++) {
+    const tt = i / SR;
+    phase += (TAU * (68 + 40 * Math.exp(-tt / 0.01))) / SR;
+    const thud = Math.sin(phase) * Math.exp(-tt / 0.05);
+    const brush =
+      svf.process(rand() * 2 - 1, 2400, 0.7).band * Math.exp(-tt / 0.035) * 0.7;
+    const v = (thud + brush) * level;
+    bus.add(i0 + i, v, v);
+  }
+};
+
+/** Sidechain-style gain: dips after every kick and recovers before the next. */
+const duckCurve = (length, kicks, depth, release) => {
+  const g = new Float32Array(length).fill(1);
+  for (const t of kicks) {
+    const i0 = Math.round(t * SR);
+    for (let i = 0; i < SR * 0.5 && i0 + i < length; i++) {
+      const tt = i / SR;
+      const d = depth * Math.min(1, tt / 0.004) * Math.exp(-tt / release);
+      g[i0 + i] = Math.min(g[i0 + i], 1 - d);
+    }
+  }
+  return g;
+};
+
+/**
+ * Mixes a stem bus into the master buses: ducked by `duck`, and low-passed
+ * wherever `filter(t)` returns { amount, cutoff } with amount > 0 (the
+ * filter runs throughout so switching it in and out never clicks).
+ */
+const mixStem = (stem, dry, send, sendLevel, { duck = null, filter = null }) => {
+  const fl = new SVF();
+  const fr = new SVF();
+  for (let i = 0; i < stem.length; i++) {
+    let l = stem.L[i];
+    let r = stem.R[i];
+    if (filter) {
+      const { amount, cutoff } = filter(i / SR);
+      // The Chamberlin filter is only stable well below a quarter of the
+      // sample rate at this resonance, so it idles at 6 kHz when bypassed.
+      const fc = Math.min(cutoff, 6000);
+      const lo = fl.process(l, fc, 0.85).low;
+      const ro = fr.process(r, fc, 0.85).low;
+      l += (lo - l) * amount;
+      r += (ro - r) * amount;
+    }
+    const g = duck ? duck[i] : 1;
+    dry.add(i, l * g, r * g);
+    if (sendLevel > 0) send.add(i, l * g * sendLevel, r * g * sendLevel);
+  }
+};
 
 const yearInReview = () => {
   const fps = 30;
   const beat = 0.5;
+  const bar = 4 * beat;
+  const s16 = beat / 4;
+  const swing = 0.012;
+  const S = JSON.parse(
+    fs.readFileSync(
+      path.join(ROOT, "src", "creatives", "year-in-review", "year-in-review.json"),
+      "utf8",
+    ),
+  ).timeline;
+  const at = (frame) => frame / fps;
+  const seconds = at(S.end);
+  const introEndAt = at(S.web);
+  const bars = Math.round(seconds / bar);
+  const jewelBar = Math.round(at(S.jewel) / bar);
+  const summaryBar = Math.round(at(S.summary) / bar);
+  const hookFrom = Math.round(at(S.countries) / bar);
+  const lastBar = bars - 1;
   const rand = mulberry32(2026);
-  const dry = new Bus(YIR_SECONDS + 4);
-  const send = new Bus(YIR_SECONDS + 4);
-  const keys = channel(dry, send, 0.28);
-  const drums = channel(dry, send, 0.1);
-  const fx = channel(dry, send, 0.45);
-  const R = midi("D3");
-  // D - A - Bm - G, semitones from D3.
-  const prog = [
-    [0, 4, 7],
-    [-5, -1, 2],
-    [-3, 0, 4],
-    [-7, -3, 0],
-  ];
-  // Card changes (frames of the composition), each on a beat.
-  const cards = [75, 150, 240, 345, 435, 525, 600].map((f) => f / fps);
-  const summary = 600 / fps;
-  const maqsum = ["dum", "tek", null, "tek", "dum", null, "tek", null];
+  const dry = new Bus(seconds + 4);
+  const send = new Bus(seconds + 4);
+  const keys = new Bus(seconds + 4);
+  const low = new Bus(seconds + 4);
+  const drums = new Bus(seconds + 4);
+  const lead = channel(dry, send, 0.3);
+  const fx = channel(dry, send, 0.4);
+  const kicks = [];
+  const kickAt = (t, level) => {
+    houseKick(drums, rand, t, level);
+    kicks.push(t);
+  };
 
-  for (let bar = 0; bar < 10; bar++) {
-    const t0 = bar * 4 * beat;
-    const chord = prog[bar % 4];
-    const triad = chord.map((o) => noteName(R + o));
-    const tones = chord.map((o) => R + 24 + o);
-    const root = noteName(R - 12 + chord[0]);
-    pad(keys, rand, t0, t0 + 4 * beat, triad, bar === 0 ? 0.2 : 0.26, {
-      attack: 0.06,
-      release: 0.35,
-      tilt: 4,
-    });
-    const motif = [0, 1, 2, 1, 0, 2, 1, 2];
-    for (let e = 0; e < 8; e++) {
-      const t = t0 + e * (beat / 2);
-      const lift = bar >= 2 ? 1 : 0.7;
-      marimba(
-        keys,
-        rand,
-        t,
-        noteName(tones[motif[e]] + (e === 5 ? 12 : 0)),
-        (e % 4 === 0 ? 0.12 : 0.08) * lift,
-        e % 2 ? 0.3 : -0.3,
+  // Dmaj9 - Bm9 - Gmaj9 - A13 (I - vi - IV - V) in rootless voicings; the
+  // breakdown under the piece of the year turns IV - V7(b9), the flat ninth
+  // giving the dominant a hijaz colour, and the summary lands home on D.
+  const LOOP = [
+    { root: "D2", keys: ["F#3", "A3", "C#4", "E4"] },
+    { root: "B1", keys: ["F#3", "A3", "C#4", "D4"] },
+    { root: "G2", keys: ["F#3", "A3", "B3", "D4"] },
+    { root: "A2", keys: ["G3", "B3", "C#4", "F#4"] },
+  ];
+  const IV = LOOP[2];
+  const V7b9 = { root: "A2", keys: ["G3", "Bb3", "C#4", "E4"] };
+  const chordAt = (b) => {
+    if (b === jewelBar) return IV;
+    if (b === jewelBar + 1) return V7b9;
+    if (b >= summaryBar) return [LOOP[0], IV, LOOP[0]][b - summaryBar] ?? LOOP[0];
+    return LOOP[b % 4];
+  };
+
+  // Comping: a syncopated 3-3-4-6 stab figure (sixteenth, length, velocity).
+  const COMP = [
+    [0, 3, 0.8],
+    [3, 3, 0.55],
+    [6, 4, 0.7],
+    [10, 6, 0.62],
+  ];
+  // Bass on the off-beats, around the kick (sixteenth, semitones, length).
+  const BASS = [
+    [2, 0, 1.7],
+    [6, 0, 1],
+    [7, 12, 0.9],
+    [10, 0, 1.7],
+    [13, 0, 0.9],
+    [14, 7, 1.5],
+  ];
+  // The oud hook: a two-bar pentatonic phrase (sixteenth, note, velocity).
+  const HOOK = [
+    [0, "A4", 1],
+    [3, "B4", 0.7],
+    [4, "A4", 0.85],
+    [6, "F#4", 0.8],
+    [10, "E4", 0.75],
+    [12, "F#4", 0.9],
+    [18, "D4", 0.7],
+    [20, "E4", 0.75],
+    [22, "F#4", 0.8],
+    [26, "A4", 0.9],
+    [29, "F#4", 0.7],
+  ];
+  const HOOK_TURN = [
+    [26, "B4", 0.9],
+    [28, "A4", 0.8],
+  ];
+  const sw = (k) => (k % 2 ? swing : 0);
+
+  for (let b = 0; b < bars; b++) {
+    const t0 = b * bar;
+    const c = chordAt(b);
+    const breakdown = b === jewelBar || b === jewelBar + 1;
+    const ending = b === lastBar;
+    const rootMidi = midi(c.root);
+
+    if (breakdown) {
+      // Held chords and a swelling pad; no drums or bass.
+      c.keys.forEach((n, k) => ePiano(keys, t0, n, 0.62 + 0.04 * k, bar * 0.92, 0.12));
+      pad(keys, rand, t0, t0 + bar, c.keys, 0.2, { attack: 0.5, release: 0.6, tilt: 4 });
+      continue;
+    }
+
+    if (ending) {
+      // One last chord on the downbeat, left to ring out.
+      houseKick(drums, rand, t0, 0.34);
+      pluckBass(low, t0, c.root, 1.4, 0.13);
+      c.keys.forEach((n, k) => ePiano(keys, t0 + k * 0.012, n, 0.8, 1.7, 0.13));
+      continue;
+    }
+
+    // Comping: long chords while the intro record is filtered, stabs after.
+    if (b < 2) {
+      c.keys.forEach((n, k) => ePiano(keys, t0 + k * 0.01, n, 0.7, bar * 0.94, 0.115));
+    } else {
+      const voiced = [
+        ...c.keys.map((n) => [n, 0.12]),
+        ...c.keys.slice(-2).map((n) => [noteName(midi(n) + 12), 0.075]),
+      ];
+      COMP.forEach(([p, l, v]) =>
+        voiced.forEach(([n, level], k) =>
+          ePiano(keys, t0 + p * s16 + sw(p) + k * 0.006, n, v, l * s16 * 0.92, level),
+        ),
       );
-      hat(drums, rand, t, e % 2 ? 0.075 : 0.05, e % 2 ? 0.3 : -0.2);
-      if ([0, 3, 4, 6].includes(e))
-        bass(dry, t, root, beat * 0.42, e === 0 ? 0.15 : 0.11);
-      if (e % 2 === 0 && (bar > 0 || e % 4 === 0))
-        kick(dry, rand, t, e === 0 ? 0.34 : 0.28);
-      if (e === 2 || e === 6) snap(drums, rand, t, 0.2, 0.12);
-      if (bar >= 2) {
-        const stroke = maqsum[e];
-        if (stroke)
-          darbuka(
-            drums,
-            rand,
-            t + 0.125,
-            stroke,
-            stroke === "dum" ? 0.16 : 0.1,
-            stroke === "dum" ? 0 : -0.3,
-          );
-      }
+    }
+    if (b >= summaryBar) pad(keys, rand, t0, t0 + bar, c.keys, 0.16, { attack: 0.3, release: 0.5, tilt: 4 });
+
+    BASS.forEach(([p, o, l], k) =>
+      pluckBass(low, t0 + p * s16 + sw(p), noteName(rootMidi + o), l * s16 * 0.9, k === 0 ? 0.13 : 0.105),
+    );
+
+    for (let q = 0; q < 4; q++) kickAt(t0 + q * beat, q === 0 ? 0.34 : 0.31);
+    snap(drums, rand, t0 + beat, 0.3, -0.12);
+    snap(drums, rand, t0 + 3 * beat, 0.3, 0.12);
+    if (b >= 1) for (let q = 0; q < 4; q++) openHat(drums, rand, t0 + q * beat + 2 * s16 + swing, b >= 2 ? 0.052 : 0.035, 0.22);
+    if (b >= 2)
+      for (let k = 0; k < 16; k++)
+        shaker(drums, rand, t0 + k * s16 + sw(k), [0.035, 0.02, 0.028, 0.02][k % 4], -0.3);
+
+    // The hook from the countries card on, and again in the summary.
+    if (b >= hookFrom || b >= summaryBar) {
+      const second = (b - (b >= summaryBar ? summaryBar : hookFrom)) % 2 === 1;
+      const turn = second && b % 4 === 3;
+      const notes = turn ? [...HOOK.filter(([p]) => p < 26), ...HOOK_TURN] : HOOK;
+      notes
+        .filter(([p]) => (second ? p >= 16 : p < 16))
+        .forEach(([p, n, v], k) =>
+          oud(lead, rand, t0 + (p % 16) * s16 + sw(p), n, 0.3 * v, k % 2 ? 0.18 : -0.12),
+        );
     }
   }
 
-  // Opening hit as "2026" lands.
-  lowBoom(dry, rand, 0.01, 0.12);
-  bell(fx, rand, 0.03, noteName(R + 36), 0.035, 0.1);
-
-  // Every card change: a whoosh into the wipe, a bright bell on the beat.
-  cards.forEach((t, k) => {
-    whoosh(fx, rand, t - 0.22, 0.3, 0.05, 1400, 4200, k % 2 ? 0.4 : -0.4, k % 2 ? -0.4 : 0.4);
-    bell(fx, rand, t + 0.01, noteName(R + 24 + [7, 12, 16, 19, 24, 16, 12][k]), 0.03, k % 2 ? 0.2 : -0.2);
+  // Clap rolls into the countries, categories and sold cards.
+  [S.countries, S.categories, S.sold].forEach((f) => {
+    const t = at(f) - beat;
+    for (let k = 0; k < 4; k++) snap(drums, rand, t + k * s16, 0.09 + 0.04 * k, (k - 1.5) * 0.15);
   });
 
-  // Counters tick up: 69 pieces, then 19 sold.
-  for (let t = 156 / fps; t < 194 / fps; t += 0.1)
-    typeClick(fx, rand, t, 0.12, 0.15);
-  for (let t = 441 / fps; t < 475 / fps; t += 0.1)
-    typeClick(fx, rand, t, 0.12, -0.15);
+  // Breakdown, second bar: a hijaz oud run over A7(b9), a riser and a clap
+  // build into the summary's drop.
+  const run = at(S.jewel) + bar;
+  [
+    [4, "A4"],
+    [6, "Bb4"],
+    [7, "C#5"],
+    [8, "D5"],
+    [10, "E5"],
+    [11, "D5"],
+    [12, "C#5"],
+    [13, "Bb4"],
+    [14, "A4"],
+  ].forEach(([p, n], k) => oud(lead, rand, run + p * s16, n, 0.24, k % 2 ? 0.2 : -0.15));
+  riser(fx, rand, run, bar, 0.06);
+  for (let k = 0; k < 4; k++) snap(drums, rand, run + k * 2 * s16, 0.07 + 0.015 * k, -0.1);
+  for (let k = 8; k < 15; k++) snap(drums, rand, run + k * s16, 0.1 + 0.012 * (k - 8), 0.1);
 
-  // Country chips pop in: a rising blip each.
-  for (let k = 0; k < 11; k++)
-    marimba(
-      keys,
-      rand,
-      (262 + k * 3) / fps,
-      noteName(R + 24 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][k]),
-      0.05,
-      k % 2 ? 0.35 : -0.35,
-    );
+  // The record: needle down, then surface noise to the end.
+  // Surface noise sits forward while the record is filtered and in the
+  // breakdown, and well back under the full groove.
+  needleDrop(dry, rand, 0, 0.16);
+  vinyl(dry, rand, 0, introEndAt, 0.09);
+  vinyl(dry, rand, introEndAt, at(S.jewel), 0.05);
+  vinyl(dry, rand, at(S.jewel), at(S.summary), 0.08);
+  vinyl(dry, rand, at(S.summary), seconds, 0.05);
 
-  // The sold wall fills: a soft sparkle on every other photograph.
+  // "2026": a bell for each digit as it drops in.
+  ["D5", "F#5", "A5", "D6"].forEach((n, k) => bell(fx, rand, at(10 + k * 5), n, 0.03, (k - 1.5) * 0.2));
+
+  // Every card change: air into the wipe, a bell on the beat.
+  const changes = [S.web, S.pieces, S.countries, S.categories, S.sold, S.jewel, S.summary];
+  changes.forEach((f, k) => {
+    const t = at(f);
+    whoosh(fx, rand, t - 0.24, 0.3, 0.045, 1300, 4200, k % 2 ? 0.4 : -0.4, k % 2 ? -0.4 : 0.4);
+    bell(fx, rand, t + 0.005, ["A5", "D6", "F#5", "A5", "B5", "D6", "D6"][k], 0.022, k % 2 ? 0.2 : -0.2);
+  });
+
+  // The address typed into the browser bar, then the click.
+  for (let k = 0; k < 20; k++) typeClick(fx, rand, at(S.web + 18 + k * 1.4), 0.05, 0.15);
+  snap(fx, rand, at(S.web + 52), 0.08, 0.3);
+
+  // Counters ticking up on the sixteenths: pieces listed, then sold.
+  for (let t = at(S.pieces + 6); t < at(S.pieces + 44); t += s16) typeClick(fx, rand, t, 0.07, 0.12);
+  for (let t = at(S.sold + 6); t < at(S.sold + 40); t += s16) typeClick(fx, rand, t, 0.07, -0.12);
+
+  // Fourteen country chips: a rising marimba blip each, then the Italy pill.
+  const steps = ["A4", "B4", "D5", "E5", "F#5", "A5", "B5", "D6", "E6", "F#6", "A6", "B6", "D7", "E7"];
+  steps.forEach((n, k) =>
+    marimba(fx, rand, at(S.countries + 20 + k * 3), n, 0.045 - k * 0.0015, k % 2 ? 0.35 : -0.35),
+  );
+  bell(fx, rand, at(S.countries + 66), "A5", 0.03, 0);
+
+  // Top categories: one soft blip per ranked row.
+  ["D6", "B5", "A5"].forEach((n, k) => marimba(fx, rand, at(S.categories + 8 + k * 12), n, 0.05, 0.2));
+
+  // The sold wall fills: a sparkle on every other photograph.
   for (let k = 0; k < 20; k += 2)
-    bell(
-      fx,
-      rand,
-      (443 + k * 2) / fps,
-      noteName(R + 31 + [0, 2, 4, 7, 9][k % 5]),
-      0.018,
-      k % 4 ? 0.3 : -0.3,
-    );
+    bell(fx, rand, at(S.sold + 8 + k * 2), ["D6", "E6", "F#6", "A6", "B6"][(k / 2) % 5], 0.014, k % 4 ? 0.3 : -0.3);
 
   // Piece of the year: shimmer as the arch opens.
-  [0, 0.12, 0.24, 0.36].forEach((d, k) =>
-    bell(fx, rand, 535 / fps + d, noteName(R + 36 + [0, 4, 7, 12][k]), 0.025, (k - 1.5) * 0.2),
+  [0, 0.12, 0.24, 0.36, 0.48].forEach((d, k) =>
+    bell(fx, rand, at(S.jewel + 6) + d, ["D6", "F#6", "A6", "C#7", "E7"][k], 0.02, (k - 2) * 0.18),
   );
+  glassTing(fx, rand, at(S.jewel + 24), 0.02, 0.25);
 
-  // Summary: resolve home to D major and let it ring.
-  const home = [0, 4, 7, 12].map((o) => noteName(R + o));
-  riser(dry, rand, summary - 0.9, 0.9, 0.05);
-  lowBoom(dry, rand, summary, 0.12);
-  kick(dry, rand, summary, 0.4);
-  pad(keys, rand, summary, YIR_SECONDS, home, 0.55, {
-    attack: 0.05,
-    release: 1.6,
-    tilt: 5,
-  });
-  sub(dry, summary, YIR_SECONDS, noteName(R - 12), 0.03);
-  for (let e = 0; e < 8; e++) {
-    const t = summary + e * (beat / 2);
-    hat(drums, rand, t, e % 2 ? 0.06 : 0.04, e % 2 ? 0.3 : -0.2);
-    if (e % 4 === 0) kick(dry, rand, t, 0.26);
-  }
-  home
-    .slice(0, 3)
-    .forEach((n, k) =>
-      marimba(keys, rand, summary + k * 0.02, noteName(midi(n) + 24), 0.13, (k - 1) * 0.3),
-    );
-  bell(fx, rand, summary + 0.01, noteName(R + 36), 0.05, 0.1);
-  bell(fx, rand, summary + 0.5, noteName(R + 31), 0.03, -0.2);
-  [0.75, 1.0, 1.25, 1.5, 2.0, 2.5].forEach((d, k) =>
-    marimba(
-      keys,
-      rand,
-      summary + d,
-      noteName(R + 31 - [0, 3, 7, 12, 7, 12][k]),
-      0.07 - k * 0.008,
-      k % 2 ? 0.3 : -0.3,
-    ),
-  );
+  // Summary: the drop lands home on D.
+  const drop = at(S.summary);
+  lowBoom(dry, rand, drop, 0.1);
+  bell(fx, rand, drop + 0.01, "D6", 0.035, 0.1);
+  sub(low, drop, seconds - bar, "D1", 0.025);
+  [0, 4, 8, 12].forEach((k) => marimba(fx, rand, at(S.summary + 8 + k), ["D6", "F#6", "A6", "D7"][k / 4], 0.035, (k / 4 - 1.5) * 0.25));
+
+  // The ending chord: a last bell and a low oud D.
+  const end = lastBar * bar;
+  lowBoom(dry, rand, end, 0.08);
+  bell(fx, rand, end + 0.01, "D6", 0.03, -0.1);
+  oud(lead, rand, end + 0.02, "D4", 0.18, 0.1, 1.8);
+  oud(lead, rand, end + 0.25, "A4", 0.12, -0.15, 1.6);
+
+  // Mix the stems: the intro record and the breakdown are low-passed (the
+  // filter opens as each ends), keys and bass breathe with the kick.
+  const introEnd = at(S.web);
+  const jewel = at(S.jewel);
+  const filter = (t) => {
+    const ramp = (x) => Math.max(0, Math.min(1, x / 0.012));
+    if (t < introEnd + 0.012)
+      return { amount: 1 - ramp(t - introEnd), cutoff: 450 * Math.pow(3000 / 450, Math.min(1, t / introEnd)) };
+    if (t >= jewel - 0.02 && t < drop + 0.012) {
+      const p = Math.min(1, Math.max(0, (t - jewel) / (drop - jewel)));
+      return { amount: ramp(t - jewel + 0.02) * (1 - ramp(t - drop)), cutoff: 700 * Math.pow(4200 / 700, p * p) };
+    }
+    return { amount: 0, cutoff: 6000 };
+  };
+  mixStem(keys, dry, send, 0.24, { duck: duckCurve(keys.length, kicks, 0.42, 0.12), filter });
+  mixStem(low, dry, send, 0, { duck: duckCurve(low.length, kicks, 0.55, 0.09), filter });
+  mixStem(drums, dry, send, 0.08, { filter });
 
   master(
     dry,
     send,
-    { t60: 1.3, damping: 0.45, predelay: 0.015, size: 0.8 },
-    0.35,
+    { t60: 1.4, damping: 0.45, predelay: 0.02, size: 0.85 },
+    0.3,
     path.join(ROOT, "assets", "audio", "yir-2026-score.wav"),
-    YIR_SECONDS,
+    seconds,
   );
 };
 
