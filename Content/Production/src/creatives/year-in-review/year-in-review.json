@@ -1,0 +1,96 @@
+{
+  "id": "YearInReview2026",
+  "timeline": {
+    "intro": 0,
+    "web": 120,
+    "pieces": 240,
+    "countries": 360,
+    "categories": 510,
+    "sold": 660,
+    "jewel": 780,
+    "summary": 900,
+    "end": 1080
+  },
+  "stats": {
+    "pieces": 283,
+    "sold": 231,
+    "soldShare": "more than 4 in every 5",
+    "countries": 14,
+    "topCountry": {
+      "name": "Italy",
+      "pieces": 31
+    },
+    "countryList": [
+      "Italy",
+      "France",
+      "Czech Republic",
+      "England",
+      "Japan",
+      "Germany",
+      "China",
+      "Netherlands",
+      "Portugal",
+      "Greece",
+      "Belgium",
+      "Poland",
+      "India",
+      "Egypt"
+    ],
+    "topCategories": [
+      {
+        "name": "Porcelain",
+        "pieces": 95
+      },
+      {
+        "name": "Vases",
+        "pieces": 66
+      },
+      {
+        "name": "Statues",
+        "pieces": 33
+      }
+    ],
+    "topStyle": {
+      "name": "Bleu Blanc",
+      "pieces": 58
+    }
+  },
+  "marquee": [
+    { "id": "sevres-candlestick", "image": 3 },
+    { "id": "elephant-side-table", "image": 2 },
+    { "id": "murano-amber-vase", "image": 1 },
+    { "id": "chinoiserie-egg", "image": 1 },
+    { "id": "spelter-dogs", "image": 3 },
+    { "id": "satsuma-bonbonniere", "image": 2 },
+    { "id": "japanese-crackle-platter", "image": 1 },
+    { "id": "chinoiserie-cachepot", "image": 1 },
+    { "id": "bleu-blanc-potiche", "image": 2 },
+    { "id": "satsuma-potiche", "image": 2 },
+    { "id": "murano-fluteira", "image": 1 },
+    { "id": "german-plate", "image": 1 }
+  ],
+  "sold": [
+    { "id": "murano-swirl-vase", "image": 1 },
+    { "id": "cobalt-centerpiece", "image": 1 },
+    { "id": "czech-crystal-vase", "image": 3 },
+    { "id": "canton-cachepot", "image": 3 },
+    { "id": "cloisonne-jar", "image": 1 },
+    { "id": "bohemian-gold-vase", "image": 3 },
+    { "id": "chinoiserie-potiches-pair", "image": 2 },
+    { "id": "italian-murano-vase", "image": 1 },
+    { "id": "bleu-blanc-ginger-jar", "image": 1 },
+    { "id": "grey-green-bohemian-vase", "image": 1 },
+    { "id": "chinoiserie-lady-lamp", "image": 1 },
+    { "id": "murano-fluteira", "image": 1 },
+    { "id": "silver-tray", "image": 1 },
+    { "id": "german-plate", "image": 1 },
+    { "id": "chinoiserie-mini-vase", "image": 1 },
+    { "id": "murano-ashtray", "image": 1 },
+    { "id": "lady-with-bonnet", "image": 1 },
+    { "id": "bleu-blanc-rabbit", "image": 1 },
+    { "id": "bleu-blanc-box", "image": 1 }
+  ],
+  "italy": { "id": "murano-swirl-vase", "image": 1 },
+  "porcelain": { "id": "bleu-blanc-parrot", "image": 1 },
+  "jewel": { "id": "jardiniere", "image": 4 }
+}

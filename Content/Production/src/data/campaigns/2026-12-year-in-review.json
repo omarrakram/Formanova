@@ -1,0 +1,227 @@
+{
+  "campaign": "2026-12-year-in-review",
+  "checkedAt": "2026-12-03T16:16:49Z",
+  "creatives": {
+    "creative-01-2026-in-review": "src/creatives/year-in-review/year-in-review.json"
+  },
+  "fonts": {
+    "EBGaramond-Italic-Variable.ttf": [
+      "creative-01-2026-in-review"
+    ],
+    "EBGaramond-Variable.ttf": [
+      "creative-01-2026-in-review"
+    ],
+    "PlayfairDisplay-Italic-Variable.ttf": [
+      "creative-01-2026-in-review"
+    ],
+    "PlayfairDisplay-Variable.ttf": [
+      "creative-01-2026-in-review"
+    ]
+  },
+  "scores": {
+    "creative-01-2026-in-review": "yir-2026-score.wav"
+  },
+  "stats": {
+    "sources": "The owner's Shopify product export (products_export_1.csv, 3 December 2026), not committed because it holds private business data such as costs and inventory. It lists 284 products: 65 active and 219 draft. The film's photographs and their availability come from the public storefront, recorded below under snapshot.",
+    "excluded": "One empty placeholder draft (titled \"Untitled\", created 1 December, no photographs, price 0) is not a piece and is left out of every count.",
+    "pieces": {
+      "value": 283,
+      "rule": "Every other product in the export, active or draft."
+    },
+    "sold": {
+      "value": 231,
+      "share": 0.8163,
+      "rule": "The owner's rule: every draft has sold (218), plus active listings with no stock left (13). Two drafts still show stock in the export and count as sold under the rule.",
+      "byStatus": {
+        "active_available": 52,
+        "active_sold_out": 13,
+        "draft": 218
+      }
+    },
+    "countries": {
+      "value": 14,
+      "byCountry": {
+        "Italy": 31,
+        "France": 19,
+        "Czech Republic": 13,
+        "England": 9,
+        "Japan": 9,
+        "Germany": 7,
+        "China": 5,
+        "Netherlands": 5,
+        "Portugal": 2,
+        "Greece": 2,
+        "Belgium": 1,
+        "Poland": 1,
+        "India": 1,
+        "Egypt": 1
+      },
+      "rule": "The country or region named in each product title: Murano and Italian are Italy; Bohemian and Czech, the Czech Republic; French, Sèvres and Limoges, France; English, Wedgwood and Royal Doulton, England; German, Bavaria and Meissen, Germany; Dutch and Delft, the Netherlands; Canton and Chinese, China; plus Japanese, Portuguese, Greek (vase and flûteira), Indian (brass), Belgian, Polish (Hefra) and Egyptian. Words naming a theme, style or use rather than an origin are not counted (Spanish-themed, Greek goddess, Turkish coffee, Arabic design, chinoiserie, Satsuma, cloisonné)."
+    },
+    "topCategories": {
+      "rule": "The store's own product tags.",
+      "counts": {
+        "porcelain": 95,
+        "vase": 66,
+        "statue": 33
+      }
+    },
+    "topStyle": {
+      "rule": "The store's own product tags.",
+      "counts": {
+        "bleu blanc": 58
+      }
+    },
+    "pieceOfTheYear": {
+      "title": "Large Jardinère – Stamped & 24K Gold-Plated",
+      "rule": "The brand's pick: the highest-priced product in the export (EGP 44,999.99), still available on 3 December."
+    },
+    "firstYearOnline": {
+      "rule": "The store's public catalogue begins with pieces created on 21–23 March 2026, so 2026 is the website's first year."
+    }
+  },
+  "snapshot": {
+    "sevres-candlestick": {
+      "price": "14399.99",
+      "available": true
+    },
+    "elephant-side-table": {
+      "price": "7349.99",
+      "available": true
+    },
+    "murano-amber-vase": {
+      "price": "3499.00",
+      "available": true,
+      "asOf": "2026-10-30T08:05:28Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "chinoiserie-egg": {
+      "price": "1799.99",
+      "available": true
+    },
+    "spelter-dogs": {
+      "price": "11749.99",
+      "available": true
+    },
+    "satsuma-bonbonniere": {
+      "price": "1849.00",
+      "available": true,
+      "asOf": "2026-10-30T08:05:28Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "japanese-crackle-platter": {
+      "price": "4449.99",
+      "available": true
+    },
+    "chinoiserie-cachepot": {
+      "price": "5399.99",
+      "available": true
+    },
+    "bleu-blanc-potiche": {
+      "price": "949.00",
+      "available": true,
+      "asOf": "2026-10-30T08:05:28Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "satsuma-potiche": {
+      "price": "1149.99",
+      "available": true
+    },
+    "murano-fluteira": {
+      "price": "3149.99",
+      "available": false
+    },
+    "german-plate": {
+      "price": "1499.99",
+      "available": false
+    },
+    "murano-swirl-vase": {
+      "price": "6599.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "cobalt-centerpiece": {
+      "price": "12749.99",
+      "available": false
+    },
+    "czech-crystal-vase": {
+      "price": "5699.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "canton-cachepot": {
+      "price": "5099.99",
+      "available": false
+    },
+    "cloisonne-jar": {
+      "price": "6599.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "bohemian-gold-vase": {
+      "price": "2999.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "chinoiserie-potiches-pair": {
+      "price": "2249.99",
+      "available": false
+    },
+    "italian-murano-vase": {
+      "price": "4199.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "bleu-blanc-ginger-jar": {
+      "price": "1899.99",
+      "available": false,
+      "asOf": "2026-11-27T15:27:23Z",
+      "note": "No longer listed on the store on 2026-12-03; last recorded state shown."
+    },
+    "grey-green-bohemian-vase": {
+      "price": "2999.00",
+      "available": false
+    },
+    "chinoiserie-lady-lamp": {
+      "price": "4199.99",
+      "available": false
+    },
+    "silver-tray": {
+      "price": "3999.00",
+      "available": false
+    },
+    "chinoiserie-mini-vase": {
+      "price": "899.99",
+      "available": false
+    },
+    "murano-ashtray": {
+      "price": "2649.99",
+      "available": false
+    },
+    "lady-with-bonnet": {
+      "price": "2049.99",
+      "available": false
+    },
+    "bleu-blanc-rabbit": {
+      "price": "3299.99",
+      "available": false
+    },
+    "bleu-blanc-box": {
+      "price": "2999.99",
+      "available": false
+    },
+    "bleu-blanc-parrot": {
+      "price": "6999.99",
+      "available": true
+    },
+    "jardiniere": {
+      "price": "44999.99",
+      "available": true
+    }
+  }
+}
